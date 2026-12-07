@@ -1,21 +1,73 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
+use laravel::numeric::Decimal;
 use laravel::time::Timestamp;
+
+use crate::models::{Invest, Transaction, Transaksi};
 
 #[model]
 #[derive(Authenticatable)]
 pub struct User {
     pub id: u64,
-    pub name: String,
+    pub firstname: Option<String>,
+    pub lastname: Option<String>,
+    pub username: String,
     pub email: String,
-    pub email_verified_at: Option<Timestamp>,
+    pub mobile: Option<String>,
+    pub ref_by: Option<u64>,
     #[serde(skip)]
     pub password: PasswordHash,
+    pub image: Option<String>,
+    pub address: Option<String>,
+    #[default]
+    pub deposit_wallet: Decimal,
+    #[default]
+    pub interest_wallet: Decimal,
+    #[default]
+    pub balance_demo: Decimal,
+    #[default]
+    pub freelive: i32,
+    #[default]
+    pub status: bool,
+    #[default]
+    pub ev: bool,
+    #[default]
+    pub sv: bool,
+    #[serde(skip)]
+    pub ver_code: Option<String>,
+    pub ver_code_send_at: Option<Timestamp>,
+    #[default]
+    pub ts: bool,
+    #[default]
+    pub tv: bool,
+    #[serde(skip)]
+    pub tsc: Option<String>,
+    pub provider: Option<String>,
+    pub provider_id: Option<String>,
+    pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    #[has_many]
+    pub invests: HasMany<Invest>,
+    #[has_many]
+    pub transactions: HasMany<Transaction>,
+    #[has_many]
+    pub trades: HasMany<Transaksi>,
+}
+
+impl User {
+    pub fn full_name(&self) -> String {
+        match (&self.firstname, &self.lastname) {
+            (Some(first), Some(last)) => format!("{first} {last}"),
+            (Some(first), None) => first.clone(),
+            (None, Some(last)) => last.clone(),
+            (None, None) => self.username.clone(),
+        }
+    }
 }
 
 #[factory(User)]
@@ -23,15 +75,28 @@ pub struct UserFactory;
 
 impl UserFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<User> {
+        let username: String = fake.unique().user_name();
         create!(User {
-            name: fake.name(),
+            firstname: Some(fake.first_name()),
+            lastname: Some(fake.last_name()),
+            username,
             email: fake.unique().email(),
             email_verified_at: laravel::now(),
+            ev: true,
+            sv: true,
             password: "password",
         })
     }
 
     pub fn unverified(self) -> Self {
-        self.state(|user, _| user.email_verified_at(None::<Timestamp>))
+        self.state(|user, _| {
+            user.email_verified_at(None::<Timestamp>)
+                .ev(false)
+                .sv(false)
+        })
+    }
+
+    pub fn banned(self) -> Self {
+        self.state(|user, _| user.status(false))
     }
 }
