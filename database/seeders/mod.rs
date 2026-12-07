@@ -2,7 +2,7 @@ use laravel::db::seeder;
 use laravel::model::create;
 use laravel::numeric::Decimal;
 
-use crate::models::{Admin, GeneralSetting, Plan, TimeSetting, User};
+use crate::models::{Admin, GeneralSetting, Plan, Referral, TimeSetting, User};
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
@@ -29,6 +29,7 @@ pub async fn database() -> laravel::Result<()> {
         lastname: Some("User".to_string()),
         username: "testuser",
         email: "test@example.com",
+        deposit_wallet: "5000.00".parse::<Decimal>()?,
         balance_demo: "1000.00".parse::<Decimal>()?,
     })
     .await?;
@@ -49,7 +50,7 @@ pub async fn database() -> laravel::Result<()> {
         f_charge: "2.00".parse::<Decimal>()?,
         p_charge: "3.00".parse::<Decimal>()?,
         balance_demo: "1000.00".parse::<Decimal>()?,
-        off_day: Some(r#"{"sat":"on","sun":"on"}"#.to_string()),
+        off_day: Some(r#"{}"#.to_string()),
     })
     .await?;
 
@@ -66,12 +67,56 @@ pub async fn database() -> laravel::Result<()> {
         interest_status: true,
         times: 24,
         status: true,
-        featured: true,
+        featured: false,
         capital_back_status: true,
         lifetime_status: false,
         repeat_time: 10,
     })
     .await?;
+
+    create!(Plan {
+        name: "Silver Plan",
+        minimum: "1000.00".parse::<Decimal>()?,
+        maximum: "10000.00".parse::<Decimal>()?,
+        fixed_amount: "0.00".parse::<Decimal>()?,
+        interest: "7.50".parse::<Decimal>()?,
+        interest_status: true,
+        times: 24,
+        status: true,
+        featured: true,
+        capital_back_status: true,
+        lifetime_status: false,
+        repeat_time: 14,
+    })
+    .await?;
+
+    create!(Plan {
+        name: "Gold Lifetime",
+        minimum: "0.00".parse::<Decimal>()?,
+        maximum: "0.00".parse::<Decimal>()?,
+        fixed_amount: "5000.00".parse::<Decimal>()?,
+        interest: "3.00".parse::<Decimal>()?,
+        interest_status: true,
+        times: 24,
+        status: true,
+        featured: false,
+        capital_back_status: false,
+        lifetime_status: true,
+        repeat_time: 0,
+    })
+    .await?;
+
+    for commission_type in ["deposit", "invest", "interest"] {
+        for (level, pct) in [(1, "5.00"), (2, "3.00"), (3, "1.00")] {
+            create!(Referral {
+                commission_type,
+                level,
+                percent: pct.parse::<Decimal>()?,
+                status: true,
+            })
+            .await?;
+        }
+    }
 
     Ok(())
 }

@@ -13,7 +13,10 @@ pub fn routes(route: &mut Router) {
         route.post("/login", auth::sessions::store);
 
         route.get("/register", auth::registrations::create);
-        route.get("/register/{reference}", auth::registrations::create_with_referral);
+        route.get(
+            "/register/{reference}",
+            auth::registrations::create_with_referral,
+        );
         route.post("/register", auth::registrations::store);
 
         route.get("/admin/login", admin::sessions::create);
@@ -22,7 +25,22 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", auth::sessions::destroy);
-        route.get("/user/dashboard", user::dashboard::show);
+
+        route.prefix("/user").group(|route| {
+            route.get("/dashboard", user::dashboard::show);
+            route.get("/plan", user::plans::index);
+            route.post("/plans", user::plans::store);
+            route.get("/interest/log", user::invests::index);
+            route.get(
+                "/transactions/deposit-wallet",
+                user::transactions::deposit_wallet,
+            );
+            route.get(
+                "/transactions/interest-wallet",
+                user::transactions::interest_wallet,
+            );
+            route.get("/referral/users", user::referrals::index);
+        });
 
         route
             .prefix("/admin")
