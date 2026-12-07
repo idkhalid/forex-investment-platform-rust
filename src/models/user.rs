@@ -41,6 +41,8 @@ pub struct User {
     pub ts: bool,
     #[default]
     pub tv: bool,
+    #[default]
+    pub is_admin: bool,
     #[serde(skip)]
     pub tsc: Option<String>,
     pub provider: Option<String>,
@@ -98,5 +100,9 @@ impl UserFactory {
 
     pub fn banned(self) -> Self {
         self.state(|user, _| user.status(false))
+    }
+
+    pub fn admin(self) -> Self {
+        self.state(|user, _| user.is_admin(true))
     }
 }

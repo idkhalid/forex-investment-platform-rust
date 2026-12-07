@@ -15,6 +15,16 @@ pub async fn database() -> laravel::Result<()> {
     .await?;
 
     create!(User::factory() {
+        firstname: Some("Super".to_string()),
+        lastname: Some("Admin".to_string()),
+        username: "admin",
+        email: "admin@autotrading.my.id",
+        is_admin: true,
+        balance_demo: "1000.00".parse::<Decimal>()?,
+    })
+    .await?;
+
+    create!(User::factory() {
         firstname: Some("Test".to_string()),
         lastname: Some("User".to_string()),
         username: "testuser",
