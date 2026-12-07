@@ -4,26 +4,26 @@ import UserLayout from '../../layouts/UserLayout';
 import type { SharedProps } from '../../types';
 
 interface DashboardProps {
-    curSym: string;
-    activePackage: string;
-    referralEarnings: string;
-    totalInvest: string;
-    totalDeposit: string;
-    totalWithdraw: string;
+    curSym?: string;
+    activePackage?: string;
+    referralEarnings?: string;
+    totalInvest?: string;
+    totalDeposit?: string;
+    totalWithdraw?: string;
 }
 
-function formatMoney(sym: string, val: string) {
+function formatMoney(sym: string | undefined, val: string | undefined) {
     const num = Number(val || 0);
-    return `${sym}${num.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+    return `${sym ?? 'Rp'}${num.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 }
 
 export default function Dashboard({
-    curSym,
-    activePackage,
-    referralEarnings,
-    totalInvest,
-    totalDeposit,
-    totalWithdraw,
+    curSym = 'Rp',
+    activePackage = 'No Package',
+    referralEarnings = '0',
+    totalInvest = '0',
+    totalDeposit = '0',
+    totalWithdraw = '0',
 }: DashboardProps) {
     const { auth } = usePage<SharedProps>().props;
     const user = auth.user;
