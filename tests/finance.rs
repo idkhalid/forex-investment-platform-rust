@@ -2,14 +2,10 @@ use laravel::model::create;
 use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
 
-use app::models::{
-    Deposit, GatewayCurrency, GeneralSetting, Referral, User, WithdrawMethod, Withdrawal,
-};
+use app::models::{Deposit, GatewayCurrency, GeneralSetting, Referral, User, WithdrawMethod, Withdrawal};
 
 #[laravel::test]
-async fn deposit_request_and_admin_approval_credits_wallet_and_commission(
-    app: Application,
-) -> laravel::Result<()> {
+async fn deposit_request_and_admin_approval_credits_wallet_and_commission(app: Application) -> laravel::Result<()> {
     create!(GeneralSetting {
         deposit_commission: true,
         b_transfer: true,
@@ -70,18 +66,13 @@ async fn deposit_request_and_admin_approval_credits_wallet_and_commission(
     assert_eq!(updated_user.deposit_wallet, "1000.00".parse::<Decimal>()?);
 
     let updated_upline = User::find_or_fail(upline.id).await?;
-    assert_eq!(
-        updated_upline.interest_wallet,
-        "50.00".parse::<Decimal>()?
-    );
+    assert_eq!(updated_upline.interest_wallet, "50.00".parse::<Decimal>()?);
 
     Ok(())
 }
 
 #[laravel::test]
-async fn withdrawal_deducts_interest_wallet_and_rejection_refunds(
-    app: Application,
-) -> laravel::Result<()> {
+async fn withdrawal_deducts_interest_wallet_and_rejection_refunds(app: Application) -> laravel::Result<()> {
     let method = create!(WithdrawMethod {
         name: "USDT TRC20".to_string(),
         min_limit: "20.00".parse::<Decimal>()?,
@@ -160,10 +151,7 @@ async fn user_can_transfer_balance_to_another_user(app: Application) -> laravel:
     assert_eq!(updated_sender.deposit_wallet, "395.00".parse::<Decimal>()?);
 
     let updated_recipient = User::find_or_fail(recipient.id).await?;
-    assert_eq!(
-        updated_recipient.deposit_wallet,
-        "110.00".parse::<Decimal>()?
-    );
+    assert_eq!(updated_recipient.deposit_wallet, "110.00".parse::<Decimal>()?);
 
     Ok(())
 }

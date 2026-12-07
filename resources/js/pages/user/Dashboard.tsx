@@ -1,40 +1,40 @@
 import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import UserBreadcrumb from '../../components/UserBreadcrumb';
 import UserLayout from '../../layouts/UserLayout';
 import type { SharedProps } from '../../types';
 
 interface DashboardProps {
-    curSym?: string;
-    activePackage?: string;
-    referralEarnings?: string;
-    totalInvest?: string;
-    totalDeposit?: string;
-    totalWithdraw?: string;
+    curSym: string;
+    activePackage: string;
+    referralEarnings: string;
+    totalInvest: string;
+    totalDeposit: string;
+    totalWithdraw: string;
 }
 
-function formatMoney(sym: string | undefined, val: string | undefined) {
-    const num = Number(val || 0);
-    return `${sym ?? 'Rp'}${num.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+function fmtAmount(val: string | number | undefined): string {
+    const n = Number(val ?? 0);
+    if (Number.isNaN(n)) return '0';
+    return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
 export default function Dashboard({
-    curSym = 'Rp',
-    activePackage = 'No Package',
-    referralEarnings = '0',
-    totalInvest = '0',
-    totalDeposit = '0',
-    totalWithdraw = '0',
+    curSym,
+    activePackage,
+    referralEarnings,
+    totalInvest,
+    totalDeposit,
+    totalWithdraw,
 }: DashboardProps) {
     const { auth } = usePage<SharedProps>().props;
     const user = auth.user;
     const [copied, setCopied] = useState(false);
 
-    const referralUrl =
-        typeof window !== 'undefined'
-            ? `${window.location.origin}/register/${user?.username ?? ''}`
-            : `/register/${user?.username ?? ''}`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const referralUrl = `${origin}/register/${user?.username ?? ''}`;
 
-    const copyReferral = () => {
+    const handleCopy = () => {
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
             void navigator.clipboard.writeText(referralUrl);
             setCopied(true);
@@ -42,13 +42,22 @@ export default function Dashboard({
         }
     };
 
+    const cardStyle = {
+        background: '#1f1f1f',
+        borderRadius: '5px',
+        boxShadow: '0 0 10px rgba(255,255,255, 0.1)',
+    };
+
     return (
         <UserLayout>
             <Head title="Dashboard" />
+            <div className="row layout-top-spacing px-3">
+                <UserBreadcrumb title="Dashboard" />
+            </div>
 
             <div className="row layout-top-spacing">
                 <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 layout-spacing">
-                    <div className="widget widget-chart-one cork-card">
+                    <div className="widget widget-chart-one" style={cardStyle}>
                         <div className="widget-heading">
                             <h5>Referral Link</h5>
                         </div>
@@ -64,14 +73,15 @@ export default function Dashboard({
                                     />
                                 </div>
                                 <div className="col-md-1 col-3">
-                                    <input
+                                    <button
                                         type="button"
                                         id="copyBoard"
-                                        onClick={copyReferral}
+                                        onClick={handleCopy}
                                         className="btn btn-primary"
                                         style={{ marginLeft: '-30px', height: '45px' }}
-                                        value={copied ? 'Copied' : 'Copy'}
-                                    />
+                                    >
+                                        {copied ? 'Copied' : 'Copy'}
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -79,7 +89,7 @@ export default function Dashboard({
                 </div>
 
                 <div className="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 layout-spacing">
-                    <div className="widget-two cork-card">
+                    <div className="widget-two" style={cardStyle}>
                         <div className="widget-content">
                             <div className="w-numeric-value">
                                 <div className="w-content">
@@ -92,7 +102,24 @@ export default function Dashboard({
                                     </span>
                                 </div>
                                 <div className="w-icon">
-                                    <i className="fas fa-file-alt" />
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        className="feather feather-file-text"
+                                    >
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                        <polyline points="14 2 14 8 20 8" />
+                                        <line x1="16" y1="13" x2="8" y2="13" />
+                                        <line x1="16" y1="17" x2="8" y2="17" />
+                                        <polyline points="10 9 9 9 8 9" />
+                                    </svg>
                                 </div>
                             </div>
                         </div>
@@ -100,12 +127,13 @@ export default function Dashboard({
                 </div>
 
                 <div className="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 layout-spacing">
-                    <div className="widget-two cork-card">
+                    <div className="widget-two" style={cardStyle}>
                         <div className="widget-content">
                             <div className="w-numeric-value">
                                 <div className="w-content">
                                     <span className="w-value">
-                                        {formatMoney(curSym, referralEarnings)}
+                                        {curSym}
+                                        {fmtAmount(referralEarnings)}
                                     </span>
                                     <span
                                         className="w-numeric-title"
@@ -115,127 +143,80 @@ export default function Dashboard({
                                     </span>
                                 </div>
                                 <div className="w-icon">
-                                    <i className="fas fa-users" />
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        className="feather feather-users"
+                                    >
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                    </svg>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 layout-spacing">
-                    <div className="widget-two cork-card">
-                        <div className="widget-content">
-                            <div className="w-numeric-value">
-                                <div className="w-content">
-                                    <span className="w-value">
-                                        {formatMoney(curSym, user?.deposit_wallet ?? '0')}
-                                    </span>
-                                    <span
-                                        className="w-numeric-title"
-                                        style={{ display: 'block', marginTop: '30px' }}
-                                    >
-                                        Deposit Wallet Balance
-                                    </span>
-                                </div>
-                                <div className="w-icon">
-                                    <i className="fas fa-dollar-sign" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 layout-spacing">
-                    <div className="widget-two cork-card">
-                        <div className="widget-content">
-                            <div className="w-numeric-value">
-                                <div className="w-content">
-                                    <span className="w-value">
-                                        {formatMoney(curSym, user?.interest_wallet ?? '0')}
-                                    </span>
-                                    <span
-                                        className="w-numeric-title"
-                                        style={{ display: 'block', marginTop: '30px' }}
-                                    >
-                                        Interest Wallet Balance
-                                    </span>
-                                </div>
-                                <div className="w-icon">
-                                    <i className="fas fa-dollar-sign" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 layout-spacing">
-                    <div className="widget-two cork-card">
-                        <div className="widget-content">
-                            <div className="w-numeric-value">
-                                <div className="w-content">
-                                    <span className="w-value">
-                                        {formatMoney(curSym, totalInvest)}
-                                    </span>
-                                    <span
-                                        className="w-numeric-title"
-                                        style={{ display: 'block', marginTop: '30px' }}
-                                    >
-                                        Total Invest
-                                    </span>
-                                </div>
-                                <div className="w-icon">
-                                    <i className="fas fa-dollar-sign" />
+                {[
+                    {
+                        label: 'Deposit Wallet Balance',
+                        value: `${curSym}${fmtAmount(user?.deposit_wallet)}`,
+                    },
+                    {
+                        label: 'Interest Wallet Balance',
+                        value: `${curSym}${fmtAmount(user?.interest_wallet)}`,
+                    },
+                    { label: 'Total Invest', value: `${curSym}${fmtAmount(totalInvest)}` },
+                    { label: 'Total Deposit', value: `${curSym}${fmtAmount(totalDeposit)}` },
+                    { label: 'Total Withdraw', value: `${curSym}${fmtAmount(totalWithdraw)}` },
+                ].map((item) => (
+                    <div
+                        key={item.label}
+                        className="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 layout-spacing"
+                    >
+                        <div className="widget-two" style={cardStyle}>
+                            <div className="widget-content">
+                                <div className="w-numeric-value">
+                                    <div className="w-content">
+                                        <span className="w-value">{item.value}</span>
+                                        <span
+                                            className="w-numeric-title"
+                                            style={{ display: 'block', marginTop: '30px' }}
+                                        >
+                                            {item.label}
+                                        </span>
+                                    </div>
+                                    <div className="w-icon">
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-dollar-sign"
+                                        >
+                                            <line x1="12" y1="1" x2="12" y2="23" />
+                                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                                        </svg>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <div className="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 layout-spacing">
-                    <div className="widget-two cork-card">
-                        <div className="widget-content">
-                            <div className="w-numeric-value">
-                                <div className="w-content">
-                                    <span className="w-value">
-                                        {formatMoney(curSym, totalDeposit)}
-                                    </span>
-                                    <span
-                                        className="w-numeric-title"
-                                        style={{ display: 'block', marginTop: '30px' }}
-                                    >
-                                        Total Deposit
-                                    </span>
-                                </div>
-                                <div className="w-icon">
-                                    <i className="fas fa-dollar-sign" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 layout-spacing">
-                    <div className="widget-two cork-card">
-                        <div className="widget-content">
-                            <div className="w-numeric-value">
-                                <div className="w-content">
-                                    <span className="w-value">
-                                        {formatMoney(curSym, totalWithdraw)}
-                                    </span>
-                                    <span
-                                        className="w-numeric-title"
-                                        style={{ display: 'block', marginTop: '30px' }}
-                                    >
-                                        Total Withdraw
-                                    </span>
-                                </div>
-                                <div className="w-icon">
-                                    <i className="fas fa-dollar-sign" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                ))}
             </div>
         </UserLayout>
     );

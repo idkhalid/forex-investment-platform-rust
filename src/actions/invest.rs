@@ -40,10 +40,7 @@ pub async fn purchase_plan(
     amount: Decimal,
     wallet_type: &str,
 ) -> Result<Invest, PurchaseError> {
-    if !matches!(
-        wallet_type,
-        "deposit_wallet" | "interest_wallet" | "balance_demo"
-    ) {
+    if !matches!(wallet_type, "deposit_wallet" | "interest_wallet" | "balance_demo") {
         return Err(PurchaseError::InvalidWallet);
     }
 
@@ -86,19 +83,14 @@ pub async fn purchase_plan(
 
     let holidays = load_holiday_dates().await?;
     let off_day_json = settings.as_ref().and_then(|s| s.off_day.as_deref());
-    let next_time: Timestamp =
-        next_payout_time(laravel::now(), plan.times, off_day_json, &holidays).into();
+    let next_time: Timestamp = next_payout_time(laravel::now(), plan.times, off_day_json, &holidays).into();
 
     let interest_amount = if plan.interest_status {
         (&amount * &plan.interest / &Decimal::from(100)).round(8)
     } else {
         plan.interest.clone()
     };
-    let period = if plan.lifetime_status {
-        -1
-    } else {
-        plan.repeat_time
-    };
+    let period = if plan.lifetime_status { -1 } else { plan.repeat_time };
 
     let new_balance = (current_balance - &amount).round(8);
     let trx_code = generate_trx();
@@ -123,12 +115,9 @@ pub async fn purchase_plan(
                 .await?;
             }
             _ => {
-                db::query!(
-                    tx,
-                    "UPDATE users SET balance_demo = {new_balance} WHERE id = {user_id}"
-                )
-                .update()
-                .await?;
+                db::query!(tx, "UPDATE users SET balance_demo = {new_balance} WHERE id = {user_id}")
+                    .update()
+                    .await?;
             }
         }
 
@@ -198,9 +187,7 @@ pub async fn process_interest_returns() -> laravel::Result<u64> {
         .as_ref()
         .and_then(|s| s.cur_text.clone())
         .unwrap_or_else(|| "IDR".to_string());
-    let return_commission_enabled = settings
-        .as_ref()
-        .is_some_and(|s| s.invest_return_commission);
+    let return_commission_enabled = settings.as_ref().is_some_and(|s| s.invest_return_commission);
 
     let mut processed = 0_u64;
 
@@ -209,8 +196,7 @@ pub async fn process_interest_returns() -> laravel::Result<u64> {
             continue;
         };
 
-        let next_time: Timestamp =
-            next_payout_time(now.clone(), invest.hours, off_day_json, &holidays).into();
+        let next_time: Timestamp = next_payout_time(now.clone(), invest.hours, off_day_json, &holidays).into();
         let new_return_count = invest.return_rec_time + 1;
         let plan_name = Plan::find(invest.plan_id)
             .await?
@@ -240,10 +226,7 @@ pub async fn process_interest_returns() -> laravel::Result<u64> {
             trx_type: "+".to_string(),
             trx: generate_trx(),
             wallet_type: "interest_wallet".to_string(),
-            details: Some(format!(
-                "{} {} Interest From {}",
-                invest.interest, cur_text, plan_name
-            )),
+            details: Some(format!("{} {} Interest From {}", invest.interest, cur_text, plan_name)),
         })
         .await?;
 
@@ -277,10 +260,7 @@ pub async fn process_interest_returns() -> laravel::Result<u64> {
                 trx_type: "+".to_string(),
                 trx: generate_trx(),
                 wallet_type: "interest_wallet".to_string(),
-                details: Some(format!(
-                    "{} {} Capital Back From {}",
-                    capital, cur_text, plan_name
-                )),
+                details: Some(format!("{} {} Capital Back From {}", capital, cur_text, plan_name)),
             })
             .await?;
         }
@@ -305,12 +285,7 @@ async fn load_holiday_dates() -> laravel::Result<Vec<Date>> {
     Ok(rows.into_iter().filter_map(|h| h.date).collect())
 }
 
-fn next_payout_time(
-    from: ZonedDateTime,
-    hours: i32,
-    off_day_json: Option<&str>,
-    holidays: &[Date],
-) -> ZonedDateTime {
+fn next_payout_time(from: ZonedDateTime, hours: i32, off_day_json: Option<&str>, holidays: &[Date]) -> ZonedDateTime {
     let step = i64::from(hours.max(1));
     let mut cursor = from.clone();
 
@@ -325,11 +300,7 @@ fn next_payout_time(
     from.plus(step.hours())
 }
 
-fn is_non_working_day(
-    ts: &ZonedDateTime,
-    off_day_json: Option<&str>,
-    holidays: &[Date],
-) -> bool {
+fn is_non_working_day(ts: &ZonedDateTime, off_day_json: Option<&str>, holidays: &[Date]) -> bool {
     let date = ts.date();
     if holidays.contains(&date) {
         return true;

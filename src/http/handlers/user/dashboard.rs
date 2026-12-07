@@ -2,16 +2,12 @@ use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;
 
-use crate::models::{
-    CommissionLog, Deposit, GeneralSetting, Invest, Plan, User, Withdrawal,
-};
+use crate::models::{CommissionLog, Deposit, GeneralSetting, Invest, Plan, User, Withdrawal};
 
 #[laravel::auth::page(home)]
 pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
     let settings = GeneralSetting::query().first().await?;
-    let cur_sym = settings
-        .and_then(|s| s.cur_sym)
-        .unwrap_or_else(|| "Rp".to_string());
+    let cur_sym = settings.and_then(|s| s.cur_sym).unwrap_or_else(|| "Rp".to_string());
 
     let latest_active = Invest::query()
         .filter(Invest::user_id.eq(user.id) & Invest::status.eq(true))
@@ -35,10 +31,7 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
         .into_iter()
         .fold(Decimal::from(0), |acc, c| (&acc + &c.commission_amount).round(8));
 
-    let invests = Invest::query()
-        .filter(Invest::user_id.eq(user.id))
-        .get()
-        .await?;
+    let invests = Invest::query().filter(Invest::user_id.eq(user.id)).get().await?;
     let total_invest = invests
         .into_iter()
         .fold(Decimal::from(0), |acc, i| (&acc + &i.amount).round(8));

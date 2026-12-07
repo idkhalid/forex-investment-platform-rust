@@ -5,9 +5,7 @@ use app::models::User;
 
 #[laravel::test]
 async fn guests_are_redirected_from_user_dashboard(app: Application) -> laravel::Result<()> {
-    app.get("/user/dashboard")
-        .await
-        .assert_redirect_to("/login");
+    app.get("/user/dashboard").await.assert_redirect_to("/login");
 
     Ok(())
 }
@@ -32,9 +30,7 @@ async fn user_can_register_with_referral_code(app: Application) -> laravel::Resu
         ])
         .await;
 
-    response
-        .assert_redirect_to("/user/dashboard")
-        .assert_authenticated();
+    response.assert_redirect_to("/user/dashboard").assert_authenticated();
 
     let alice = User::query()
         .filter(User::email.eq("alice@example.com"))
@@ -68,10 +64,7 @@ async fn user_can_login_and_logout(app: Application) -> laravel::Result<()> {
         .await
         .assert_ok();
 
-    let logout_response = app
-        .post("/logout")
-        .with_cookies_from(&login_response)
-        .await;
+    let logout_response = app.post("/logout").with_cookies_from(&login_response).await;
 
     logout_response.assert_redirect_to("/").assert_guest();
 
@@ -96,15 +89,10 @@ async fn banned_user_cannot_login(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
-async fn non_admin_user_is_forbidden_from_admin_dashboard(
-    app: Application,
-) -> laravel::Result<()> {
+async fn non_admin_user_is_forbidden_from_admin_dashboard(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
-    app.get("/admin/dashboard")
-        .acting_as(&user)
-        .await
-        .assert_forbidden();
+    app.get("/admin/dashboard").acting_as(&user).await.assert_forbidden();
 
     Ok(())
 }
@@ -119,10 +107,7 @@ async fn admin_can_login_and_view_admin_dashboard(app: Application) -> laravel::
 
     let response = app
         .post("/admin/login")
-        .form([
-            ("email", "admin@autotrading.my.id"),
-            ("password", "SecretPass123!"),
-        ])
+        .form([("email", "admin@autotrading.my.id"), ("password", "SecretPass123!")])
         .await;
 
     response

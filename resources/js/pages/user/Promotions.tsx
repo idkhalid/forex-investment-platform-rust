@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
+import UserBreadcrumb from '../../components/UserBreadcrumb';
 import UserLayout from '../../layouts/UserLayout';
 
 interface PromotionToolItem {
@@ -8,17 +9,21 @@ interface PromotionToolItem {
     banner: string;
 }
 
-export default function Promotions({
-    tools,
-    referralCode,
-}: {
+interface PromotionsProps {
     tools: PromotionToolItem[];
     referralCode: string;
-}) {
+}
+
+export default function Promotions({ tools, referralCode }: PromotionsProps) {
     const [copiedId, setCopiedId] = useState<number | null>(null);
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
-    const copySnippet = (id: number, snippet: string) => {
+    const resolveBannerUrl = (banner: string) => {
+        if (banner.startsWith('/') || banner.startsWith('http')) return banner;
+        return `/assets/images/promotions/${banner}`;
+    };
+
+    const handleCopy = (id: number, snippet: string) => {
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
             void navigator.clipboard.writeText(snippet);
             setCopiedId(id);
@@ -28,43 +33,75 @@ export default function Promotions({
 
     return (
         <UserLayout>
-            <Head title="Promotional Tool" />
+            <Head title="Promotional tools" />
             <div className="row layout-top-spacing">
-                {tools.map((tool) => {
-                    const snippet = `<a href="${origin}/register/${referralCode}" target="_blank"><img src="${origin}${tool.banner}" alt="${tool.name}"/></a>`;
-                    return (
+                <UserBreadcrumb title="Promotional tools" />
+
+                {tools.length === 0 ? (
+                    <div className="col-12 layout-spacing">
                         <div
-                            key={tool.id}
-                            className="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 layout-spacing"
+                            className="widget-content widget-content-area br-6 p-4 text-center text-muted"
+                            style={{ background: '#1f1f1f' }}
                         >
-                            <div className="widget-content widget-content-area br-6 cork-card p-3">
-                                <div className="card bg-transparent border-0">
-                                    <h6 className="text-white mb-3">{tool.name}</h6>
-                                    <img
-                                        className="w-100 d-block mx-auto mb-3 rounded"
-                                        src={tool.banner}
-                                        alt={tool.name}
-                                    />
-                                    <textarea
-                                        className="form-control mb-2"
-                                        style={{ fontSize: '13px' }}
-                                        rows={4}
-                                        value={snippet}
-                                        readOnly
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => copySnippet(tool.id, snippet)}
-                                        className="btn btn-primary btn-block text-white"
+                            No Tools Yet
+                        </div>
+                    </div>
+                ) : (
+                    tools.map((tool) => {
+                        const bannerUrl = resolveBannerUrl(tool.banner);
+                        const fullBannerUrl = bannerUrl.startsWith('http')
+                            ? bannerUrl
+                            : `${origin}${bannerUrl}`;
+                        const snippet = `<a href="${origin}/?reference=${referralCode}" target="_blank"> <img src="${fullBannerUrl}" alt="image"/></a>`;
+
+                        return (
+                            <div
+                                key={tool.id}
+                                className="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 layout-spacing"
+                            >
+                                <div
+                                    className="widget-content widget-content-area br-6 p-3"
+                                    style={{
+                                        background: '#1f1f1f',
+                                        borderRadius: '5px',
+                                        boxShadow: '0 0 10px rgba(255,255,255, 0.1)',
+                                    }}
+                                >
+                                    <div
+                                        className="card"
+                                        style={{ background: '#262626', border: 'none' }}
                                     >
-                                        <i className="fa fa-copy mr-1" />
-                                        {copiedId === tool.id ? 'Copied!' : 'Copy'}
-                                    </button>
+                                        <div className="thumb__350px p-2">
+                                            <img
+                                                className="w-100 d-block mx-auto rounded"
+                                                src={bannerUrl}
+                                                alt={tool.name}
+                                            />
+                                        </div>
+                                        <div className="referral-form p-2">
+                                            <textarea
+                                                id={`reflink${tool.id}`}
+                                                className="form-control mb-2"
+                                                style={{ fontSize: '13px', height: 'auto' }}
+                                                rows={4}
+                                                value={snippet}
+                                                readOnly
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopy(tool.id, snippet)}
+                                                className="btn btn-primary w-100 justify-content-center text-white btn-block"
+                                            >
+                                                <i className="fa fa-copy" /> &nbsp;{' '}
+                                                {copiedId === tool.id ? 'Copied!' : 'Copy'}
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    );
-                })}
+                        );
+                    })
+                )}
             </div>
         </UserLayout>
     );

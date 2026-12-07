@@ -9,13 +9,25 @@ interface UserLayoutProps {
 }
 
 const corkStyles = [
+    'https://fonts.googleapis.com/css?family=Nunito:400,600,700',
     '/assets/templates/cork/bootstrap/css/bootstrap.min.css',
     '/assets/templates/cork/css/plugins.css',
+    '/assets/templates/cork/plugins/apex/apexcharts.css',
     '/assets/templates/cork/css/dashboard/dash_1.css',
     '/assets/templates/cork/css/widgets/modules-widgets.css',
+    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css',
+    '/assets/templates/cork/plugins/table/datatable/datatables.css',
+    '/assets/templates/cork/plugins/table/datatable/dt-global_style.css',
+    '/assets/templates/cork/plugins/dropify/dropify.min.css',
+    '/assets/templates/cork/css/users/account-setting.css',
+    '/assets/templates/cork/css/components/custom-countdown.css',
+    '/assets/templates/cork/css/elements/avatar.css',
 ];
 
 const corkInlineCss = `
+.ps__rail-x, .ps__rail-y {
+    display: none;
+}
 body {
     color: #888ea8;
     height: 100%;
@@ -38,11 +50,25 @@ body {
     min-height: 53px;
     width: 100%;
 }
+.bottom-link {
+    opacity: 0 !important;
+    display: none !important;
+}
 #sidebar {
     background: #232529 !important;
 }
 #sidebar ul.menu-categories li.menu > .dropdown-toggle {
     color: rgba(255,255,255, 0.6) !important;
+}
+.alert-success {
+    background: #039e54 !important;
+    border: 1px solid #039e54 !important;
+    color: #fff !important;
+}
+.alert-error, .alert-danger {
+    background: #9e0303 !important;
+    border: 1px solid #9e0303 !important;
+    color: #fff !important;
 }
 .navbar .navbar-item .nav-item.user-profile-dropdown .dropdown-menu {
     max-width: 300px !important;
@@ -50,29 +76,88 @@ body {
     background: #1f1f1f !important;
     border: 1px solid #fff;
 }
-.cork-card {
-    background: #1f1f1f !important;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(255,255,255, 0.1) !important;
+.cork-user-breadcrumb {
+    margin-top: -130px !important;
 }
 .form-control {
-    border: 1px solid #242424 !important;
+    border: 1px solid #454041 !important;
     background: #333333 !important;
     color: #fff !important;
+    font-size: 15px;
+}
+input[readonly] {
+    background: #454041 !important;
+    color: #fff !important;
+}
+.input-group-text {
+    border: 1px solid #454041 !important;
+    color: #fff !important;
+}
+.modal-content {
+    background: #1f1f1f !important;
+    color: #fff !important;
+    border: 1px solid #454041 !important;
+}
+.modal-header, .modal-footer {
+    border-color: #333333 !important;
+}
+.close {
+    color: #fff !important;
+    opacity: 0.8;
 }
 `;
 
+function detectOpenGroup(url: string): string | null {
+    if (
+        url.startsWith('/user/profile-setting') ||
+        url.startsWith('/user/transfer-balance') ||
+        url.startsWith('/user/change-password') ||
+        url.startsWith('/ticket') ||
+        url.startsWith('/user/promotional-tool') ||
+        url.startsWith('/user/twofactor')
+    ) {
+        return 'account';
+    }
+    if (url.startsWith('/user/deposit')) {
+        return 'depo';
+    }
+    if (url.startsWith('/user/withdraw')) {
+        return 'wd';
+    }
+    if (url.startsWith('/user/referral')) {
+        return 'referral';
+    }
+    return null;
+}
+
 export default function UserLayout({ children }: UserLayoutProps) {
     useThemeStyles(corkStyles, '', corkInlineCss);
-    const { auth, status } = usePage<SharedProps>().props;
+    const page = usePage<SharedProps>();
+    const { auth, status, general } = page.props;
+    const currentUrl = page.url;
     const user = auth.user;
+    const curSym = general?.cur_sym ?? 'Rp';
+    const sitename = general?.sitename ?? 'Auto Trading';
+
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [profileOpen, setProfileOpen] = useState(false);
-    const [openMenu, setOpenMenu] = useState<string | null>(null);
+    const [openMenu, setOpenMenu] = useState<string | null>(() => detectOpenGroup(currentUrl));
+
+    useEffect(() => {
+        const detected = detectOpenGroup(currentUrl);
+        if (detected) {
+            setOpenMenu(detected);
+        }
+    }, [currentUrl]);
 
     const toggleMenu = (key: string) => {
         setOpenMenu((prev) => (prev === key ? null : key));
     };
+
+    const avatarUrl =
+        user?.image && user.image.trim().length > 0
+            ? `/assets/images/user/profile/${user.image}`
+            : '/assets/images/default.jpg';
 
     const formattedDemoBalance = Number(user?.balance_demo ?? 0).toLocaleString('en-US', {
         maximumFractionDigits: 0,
@@ -142,10 +227,17 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                 borderRadius: '5px',
                             }}
                         >
-                            <span style={{ display: 'block', color: '#fff' }}>
-                                Rp {formattedDemoBalance}{' '}
-                                <span className="badge badge-danger">FREE</span>
-                            </span>
+                            {!user || user.freelive === 0 ? (
+                                <span style={{ display: 'block', color: '#fff' }}>
+                                    {curSym} {formattedDemoBalance}{' '}
+                                    <span className="badge badge-danger">FREE</span>
+                                </span>
+                            ) : (
+                                <span style={{ display: 'block', color: '#fff' }}>
+                                    {curSym} {formattedDemoBalance}{' '}
+                                    <span className="badge badge-success">REAL</span>
+                                </span>
+                            )}
                         </li>
 
                         <li className="nav-item dropdown notification-dropdown">
@@ -189,7 +281,7 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                 aria-expanded={profileOpen}
                             >
                                 <img
-                                    src="/assets/images/default.jpg"
+                                    src={avatarUrl}
                                     alt="admin-profile"
                                     className="img-fluid rounded-circle"
                                 />
@@ -209,21 +301,28 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                 <div
                                     className="user-profile-section"
                                     style={{
-                                        paddingBottom: '20px',
+                                        paddingBottom: '30px',
                                         borderBottom: '1px solid #1f1f1f',
                                         background: '#1f1f1f',
                                     }}
                                 >
                                     <div className="media mx-auto">
                                         <img
-                                            src="/assets/images/default.jpg"
+                                            src={avatarUrl}
                                             className="img-fluid mr-2 rounded-circle"
                                             alt="avatar"
-                                            style={{ width: '90px', height: '90px' }}
+                                            style={{
+                                                width: '90px',
+                                                height: '90px',
+                                                objectFit: 'cover',
+                                            }}
                                         />
-                                        <div className="media-body" style={{ marginLeft: '5px' }}>
-                                            <h5 style={{ fontSize: '20px' }}>({user?.username})</h5>
-                                            <p style={{ fontSize: '14px', marginTop: '5px' }}>
+                                        <div
+                                            className="media-body"
+                                            style={{ position: 'relative', marginLeft: '5px' }}
+                                        >
+                                            <h5 style={{ fontSize: '22px' }}>({user?.username})</h5>
+                                            <p style={{ fontSize: '15px', marginTop: '5px' }}>
                                                 {user?.firstname} {user?.lastname}
                                             </p>
                                             <Link
@@ -236,25 +335,85 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="dropdown-item">
+                                <div
+                                    className="dropdown-item"
+                                    style={{
+                                        marginTop: '-10px',
+                                        border: 'none',
+                                        paddingTop: '15px',
+                                    }}
+                                >
                                     <Link href="/user/profile-setting">
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-user"
+                                        >
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                            <circle cx="12" cy="7" r="4" />
+                                        </svg>{' '}
                                         <span>My Profile</span>
                                     </Link>
                                 </div>
-                                <div className="dropdown-item">
+                                <div className="dropdown-item" style={{ border: 'none' }}>
                                     <Link href="/user/interest/log">
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-check-circle"
+                                        >
+                                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                            <polyline points="22 4 12 14.01 9 11.01" />
+                                        </svg>{' '}
                                         <span>My Investment</span>
                                     </Link>
                                 </div>
-                                <div className="dropdown-item">
+                                <div
+                                    className="dropdown-item"
+                                    style={{
+                                        paddingBottom: '15px',
+                                        borderBottom: '1px solid #494949',
+                                    }}
+                                >
                                     <Form action="/logout" method="post">
                                         {({ processing }) => (
                                             <button
                                                 type="submit"
                                                 disabled={processing}
-                                                className="btn btn-link p-0 text-white"
+                                                className="btn btn-link p-0 text-white d-flex align-items-center"
+                                                style={{ textDecoration: 'none' }}
                                             >
-                                                Log Out
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="24"
+                                                    height="24"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="#fff"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    className="feather feather-log-out mr-2"
+                                                >
+                                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                                    <polyline points="16 17 21 12 16 7" />
+                                                    <line x1="21" y1="12" x2="9" y2="12" />
+                                                </svg>
+                                                <span>Log Out</span>
                                             </button>
                                         )}
                                     </Form>
@@ -277,6 +436,9 @@ export default function UserLayout({ children }: UserLayoutProps) {
                 className={`main-container ${sidebarOpen ? '' : 'sidebar-closed sbar-open'}`}
                 id="container"
             >
+                <div className="overlay" />
+                <div className="search-overlay" />
+
                 <div className="sidebar-wrapper sidebar-theme">
                     <nav id="sidebar">
                         <ul className="list-unstyled menu-categories" id="accordionExample">
@@ -286,11 +448,12 @@ export default function UserLayout({ children }: UserLayoutProps) {
                             >
                                 <h6 style={{ textAlign: 'center' }}>Welcome User</h6>
                                 <img
-                                    src="/assets/images/default.jpg"
+                                    src={avatarUrl}
                                     alt="avatar"
                                     style={{
                                         width: '60px',
                                         height: '60px',
+                                        objectFit: 'cover',
                                         display: 'block',
                                         margin: '30px auto 20px auto',
                                     }}
@@ -308,9 +471,27 @@ export default function UserLayout({ children }: UserLayoutProps) {
                             </div>
 
                             <li className="menu">
-                                <Link href="/user/dashboard" className="dropdown-toggle">
+                                <Link
+                                    href="/user/dashboard"
+                                    aria-expanded={currentUrl === '/user/dashboard'}
+                                    className="dropdown-toggle"
+                                >
                                     <div>
-                                        <i className="fas fa-home mr-2 text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-home"
+                                        >
+                                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                            <polyline points="9 22 9 12 15 12 15 22" />
+                                        </svg>
                                         <span>Dashboard</span>
                                     </div>
                                 </Link>
@@ -323,15 +504,43 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         e.preventDefault();
                                         toggleMenu('account');
                                     }}
+                                    data-active={openMenu === 'account'}
                                     aria-expanded={openMenu === 'account'}
                                     className="dropdown-toggle"
                                 >
                                     <div>
-                                        <i className="fas fa-cog mr-2 text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-settings"
+                                        >
+                                            <circle cx="12" cy="12" r="3" />
+                                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                                        </svg>
                                         <span>Setting</span>
                                     </div>
                                     <div>
-                                        <i className="fas fa-chevron-right text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-chevron-right"
+                                        >
+                                            <polyline points="9 18 15 12 9 6" />
+                                        </svg>
                                     </div>
                                 </a>
                                 <ul
@@ -339,40 +548,111 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         openMenu === 'account' ? 'show' : ''
                                     }`}
                                 >
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/user/profile-setting')
+                                                ? 'active'
+                                                : ''
+                                        }
+                                    >
                                         <Link href="/user/profile-setting">Profile Setting</Link>
                                     </li>
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/user/transfer-balance')
+                                                ? 'active'
+                                                : ''
+                                        }
+                                    >
                                         <Link href="/user/transfer-balance">Transfer Balance</Link>
                                     </li>
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/user/change-password')
+                                                ? 'active'
+                                                : ''
+                                        }
+                                    >
                                         <Link href="/user/change-password">Change Password</Link>
                                     </li>
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/ticket') ? 'active' : ''
+                                        }
+                                    >
                                         <Link href="/ticket">Support Ticket</Link>
                                     </li>
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/user/promotional-tool')
+                                                ? 'active'
+                                                : ''
+                                        }
+                                    >
                                         <Link href="/user/promotional-tool">Promotional Tool</Link>
                                     </li>
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/user/twofactor')
+                                                ? 'active'
+                                                : ''
+                                        }
+                                    >
                                         <Link href="/user/twofactor">2FA Security</Link>
                                     </li>
                                 </ul>
                             </li>
 
                             <li className="menu">
-                                <Link href="/user/plan" className="dropdown-toggle">
+                                <Link
+                                    href="/user/plan"
+                                    aria-expanded={currentUrl.startsWith('/user/plan')}
+                                    className="dropdown-toggle"
+                                >
                                     <div>
-                                        <i className="fas fa-check-circle mr-2 text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-check-circle"
+                                        >
+                                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                            <polyline points="22 4 12 14.01 9 11.01" />
+                                        </svg>
                                         <span>Investment</span>
                                     </div>
                                 </Link>
                             </li>
 
                             <li className="menu">
-                                <Link href="/user/trade" className="dropdown-toggle">
+                                <Link
+                                    href="/user/trade"
+                                    aria-expanded={currentUrl.startsWith('/user/trade')}
+                                    className="dropdown-toggle"
+                                >
                                     <div>
-                                        <i className="fas fa-chart-bar mr-2 text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-bar-chart-2"
+                                        >
+                                            <line x1="18" y1="20" x2="18" y2="10" />
+                                            <line x1="12" y1="20" x2="12" y2="4" />
+                                            <line x1="6" y1="20" x2="6" y2="14" />
+                                        </svg>
                                         <span>Trade</span>
                                     </div>
                                 </Link>
@@ -385,15 +665,43 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         e.preventDefault();
                                         toggleMenu('depo');
                                     }}
+                                    data-active={openMenu === 'depo'}
                                     aria-expanded={openMenu === 'depo'}
                                     className="dropdown-toggle"
                                 >
                                     <div>
-                                        <i className="fas fa-dollar-sign mr-2 text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-dollar-sign"
+                                        >
+                                            <line x1="12" y1="1" x2="12" y2="23" />
+                                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                                        </svg>
                                         <span>Deposit</span>
                                     </div>
                                     <div>
-                                        <i className="fas fa-chevron-right text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-chevron-right"
+                                        >
+                                            <polyline points="9 18 15 12 9 6" />
+                                        </svg>
                                     </div>
                                 </a>
                                 <ul
@@ -401,10 +709,20 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         openMenu === 'depo' ? 'show' : ''
                                     }`}
                                 >
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl === '/user/deposit' ? 'active' : ''
+                                        }
+                                    >
                                         <Link href="/user/deposit">Deposit</Link>
                                     </li>
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/user/deposit/history')
+                                                ? 'active'
+                                                : ''
+                                        }
+                                    >
                                         <Link href="/user/deposit/history">Deposit History</Link>
                                     </li>
                                 </ul>
@@ -417,15 +735,50 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         e.preventDefault();
                                         toggleMenu('wd');
                                     }}
+                                    data-active={openMenu === 'wd'}
                                     aria-expanded={openMenu === 'wd'}
                                     className="dropdown-toggle"
                                 >
                                     <div>
-                                        <i className="fas fa-credit-card mr-2 text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-credit-card"
+                                        >
+                                            <rect
+                                                x="1"
+                                                y="4"
+                                                width="22"
+                                                height="16"
+                                                rx="2"
+                                                ry="2"
+                                            />
+                                            <line x1="1" y1="10" x2="23" y2="10" />
+                                        </svg>
                                         <span>Withdraw</span>
                                     </div>
                                     <div>
-                                        <i className="fas fa-chevron-right text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-chevron-right"
+                                        >
+                                            <polyline points="9 18 15 12 9 6" />
+                                        </svg>
                                     </div>
                                 </a>
                                 <ul
@@ -433,10 +786,20 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         openMenu === 'wd' ? 'show' : ''
                                     }`}
                                 >
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl === '/user/withdraw' ? 'active' : ''
+                                        }
+                                    >
                                         <Link href="/user/withdraw">Withdraw</Link>
                                     </li>
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/user/withdraw/history')
+                                                ? 'active'
+                                                : ''
+                                        }
+                                    >
                                         <Link href="/user/withdraw/history">Withdraw History</Link>
                                     </li>
                                 </ul>
@@ -445,10 +808,25 @@ export default function UserLayout({ children }: UserLayoutProps) {
                             <li className="menu">
                                 <Link
                                     href="/user/transactions/deposit-wallet"
+                                    aria-expanded={currentUrl.startsWith('/user/transactions')}
                                     className="dropdown-toggle"
                                 >
                                     <div>
-                                        <i className="fas fa-book-open mr-2 text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-book-open"
+                                        >
+                                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                                        </svg>
                                         <span>Transactions</span>
                                     </div>
                                 </Link>
@@ -461,15 +839,45 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         e.preventDefault();
                                         toggleMenu('referral');
                                     }}
+                                    data-active={openMenu === 'referral'}
                                     aria-expanded={openMenu === 'referral'}
                                     className="dropdown-toggle"
                                 >
                                     <div>
-                                        <i className="fas fa-users mr-2 text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-users"
+                                        >
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                            <circle cx="9" cy="7" r="4" />
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                        </svg>
                                         <span>Referrals</span>
                                     </div>
                                     <div>
-                                        <i className="fas fa-chevron-right text-white" />
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="feather feather-chevron-right"
+                                        >
+                                            <polyline points="9 18 15 12 9 6" />
+                                        </svg>
                                     </div>
                                 </a>
                                 <ul
@@ -477,10 +885,22 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         openMenu === 'referral' ? 'show' : ''
                                     }`}
                                 >
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/user/referral/users')
+                                                ? 'active'
+                                                : ''
+                                        }
+                                    >
                                         <Link href="/user/referral/users">Referred Users</Link>
                                     </li>
-                                    <li>
+                                    <li
+                                        className={
+                                            currentUrl.startsWith('/user/referral/commissions')
+                                                ? 'active'
+                                                : ''
+                                        }
+                                    >
                                         <Link href="/user/referral/commissions/deposit">
                                             Referrals Commissions
                                         </Link>
@@ -508,7 +928,22 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                             className="btn btn-danger text-white dropdown-toggle w-100 text-left"
                                         >
                                             <div>
-                                                <i className="fas fa-sign-out-alt mr-2 text-white" />
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="24"
+                                                    height="24"
+                                                    viewBox="0 0 24 24"
+                                                    fill="#FFF"
+                                                    stroke="#fff"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    className="feather feather-log-out text-white"
+                                                >
+                                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                                    <polyline points="16 17 21 12 16 7" />
+                                                    <line x1="21" y1="12" x2="9" y2="12" />
+                                                </svg>
                                                 <span>Sign Out</span>
                                             </div>
                                         </button>
@@ -522,7 +957,7 @@ export default function UserLayout({ children }: UserLayoutProps) {
                 <div id="content" className="main-content">
                     <div className="layout-px-spacing">
                         {typeof status === 'string' && status.length > 0 && (
-                            <div className="alert alert-success mt-3">{status}</div>
+                            <div className="alert alert-success mt-2 mb-2">{status}</div>
                         )}
                         {children}
 
@@ -530,7 +965,27 @@ export default function UserLayout({ children }: UserLayoutProps) {
                             <div className="footer-section f-section-1">
                                 <p>
                                     &copy; {new Date().getFullYear()}{' '}
-                                    <Link href="/">AutoTrading</Link>. All rights reserved
+                                    <Link href="/">{sitename}</Link>. All rights reserved
+                                </p>
+                            </div>
+                            <div className="footer-section f-section-2">
+                                <p>
+                                    Coded with{' '}
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        className="feather feather-heart"
+                                    >
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                    </svg>{' '}
+                                    IDKhalid
                                 </p>
                             </div>
                         </div>

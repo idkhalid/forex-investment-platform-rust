@@ -9,6 +9,11 @@ use serde::Deserialize;
 use crate::actions::trx::generate_trx;
 use crate::models::{Transaction, Transaksi, User};
 
+pub const SUPPORTED_COINS: &[&str] = &[
+    "BTCUSD", "BTCETH", "BTCLTC", "DOGEUSD", "BCDUSD", "BCHUSD", "BTGUSD", "DASHUSD", "XLMUSD", "XRPUSD", "BNBUSD",
+    "EURUSD", "EURGBP", "EURJPY", "USDJPY", "USDCAD", "GBPUSD", "GBPJPY", "AUDUSD",
+];
+
 #[derive(Debug, thiserror::Error)]
 pub enum TradeError {
     #[error("Unsupported trading pair.")]
@@ -47,7 +52,7 @@ pub fn duration_seconds(gotime: &str) -> Option<i64> {
         "1h" => Some(3600),
         "1d" => Some(86_400),
         "1w" => Some(604_800),
-        "1M" => Some(2_592_000),
+        "1mo" | "1M" => Some(2_592_000),
         _ => None,
     }
 }
@@ -61,9 +66,7 @@ pub async fn fetch_btc_usd_price() -> Result<Decimal, TradeError> {
         return Err(TradeError::PriceUnavailable);
     }
 
-    let tickers: Vec<CoinloreTicker> = response
-        .json()
-        .map_err(|_| TradeError::PriceUnavailable)?;
+    let tickers: Vec<CoinloreTicker> = response.json().map_err(|_| TradeError::PriceUnavailable)?;
     let first = tickers.first().ok_or(TradeError::PriceUnavailable)?;
     first
         .price_usd
@@ -79,7 +82,8 @@ pub async fn place_trade_order(
     amount: Decimal,
     entry_price: Decimal,
 ) -> Result<Transaksi, TradeError> {
-    if coin != "BTCUSD" {
+    let normalized_coin = coin.trim().to_uppercase();
+    if !SUPPORTED_COINS.contains(&normalized_coin.as_str()) {
         return Err(TradeError::UnsupportedCoin);
     }
     if market != 0 && market != 1 {
@@ -98,12 +102,9 @@ pub async fn place_trade_order(
     let new_balance = (&user.balance_demo - &amount).round(8);
 
     db::transaction(async |tx| {
-        db::query!(
-            tx,
-            "UPDATE users SET balance_demo = {new_balance} WHERE id = {user_id}"
-        )
-        .update()
-        .await?;
+        db::query!(tx, "UPDATE users SET balance_demo = {new_balance} WHERE id = {user_id}")
+            .update()
+            .await?;
 
         Ok::<_, laravel::Error>(())
     })
@@ -118,14 +119,14 @@ pub async fn place_trade_order(
         trx_type: "-".to_string(),
         trx: generate_trx(),
         wallet_type: "balance_demo".to_string(),
-        details: Some(format!("Trade {coin} ({direction} {gotime})")),
+        details: Some(format!("Trade {normalized_coin} ({direction} {gotime})")),
     })
     .await?;
 
     let trade = create!(Transaksi {
         user_id,
         amount,
-        coin: coin.to_string(),
+        coin: normalized_coin,
         ratestake: entry_price,
         endrate: None,
         status: 0,
@@ -182,12 +183,9 @@ pub async fn settle_expired_trades(exit_price_override: Option<Decimal>) -> lara
 
             db::transaction(async |tx| {
                 let uid = user.id;
-                db::query!(
-                    tx,
-                    "UPDATE users SET balance_demo = {new_balance} WHERE id = {uid}"
-                )
-                .update()
-                .await?;
+                db::query!(tx, "UPDATE users SET balance_demo = {new_balance} WHERE id = {uid}")
+                    .update()
+                    .await?;
 
                 Ok::<_, laravel::Error>(())
             })

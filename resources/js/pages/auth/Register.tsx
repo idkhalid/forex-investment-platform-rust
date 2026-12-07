@@ -6,9 +6,12 @@ interface RegisterProps {
 }
 
 const authStyles = [
+    'https://fonts.googleapis.com/css?family=Nunito:400,600,700',
     '/assets/templates/cork/bootstrap/css/bootstrap.min.css',
     '/assets/templates/cork/css/plugins.css',
     '/assets/templates/cork/css/authentication/form-2.css',
+    '/assets/templates/cork/css/forms/theme-checkbox-radio.css',
+    '/assets/templates/cork/css/forms/switches.css',
 ];
 
 const authInlineCss = `
@@ -17,17 +20,25 @@ body {
     height: 100%;
     display: block;
     margin: auto;
-    background: url(/assets/images/frontend/register/5fce3a4f5d06e1607350863.jpg) no-repeat fixed center !important;
+    background: url(/assets/images/frontend/login/5fce3a1188a8616073508055.jpg) no-repeat fixed center !important;
     background-size: cover !important;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+}
+.form-form .form-form-wrap {
+    height: auto !important;
+    min-height: 70vh !important;
+    padding: 40px 0;
 }
 .form-form .form-container .form-content {
     display: block;
     width: 90% !important;
-    margin: 25px auto;
+    max-width: 480px;
+    margin: auto;
     text-align: center;
     border: 4px solid #fff !important;
     padding: 25px;
-    background: rgba(0, 0, 0, 0.75) !important;
+    background: rgba(0, 0, 0, 0.7) !important;
     border-radius: 15px;
 }
 .btn-primary {
@@ -35,16 +46,29 @@ body {
     box-shadow: 0 0 0 transparent !important;
     border: none !important;
     font-size: 16px;
-    color: #fff;
+    color: #fff !important;
     padding: 13px !important;
+}
+input.form-control::placeholder {
+    font-size: 16px !important;
+    opacity: 0.5;
 }
 input.form-control {
     border: 1px solid #7c7b80 !important;
     background: rgba(0, 0, 0, 0.5) !important;
     color: #fff !important;
-    height: 50px;
+    height: 60px;
     padding-left: 15px !important;
-    font-size: 15px;
+    font-size: 16px;
+}
+input[type=checkbox] {
+    transform: scale(1.5);
+    padding: 5px;
+    background: none !important;
+}
+.alert {
+    text-align: left !important;
+    margin: auto 0 15px 0 !important;
 }
 `;
 
@@ -53,7 +77,7 @@ export default function Register({ referral }: RegisterProps) {
 
     return (
         <>
-            <Head title="Create Account" />
+            <Head title="Sign Up" />
             <div className="form-container outer">
                 <div className="form-form">
                     <div className="form-form-wrap">
@@ -68,129 +92,144 @@ export default function Register({ referral }: RegisterProps) {
                                     />
                                 </Link>
 
-                                <div className="mt-4 d-flex gap-2">
-                                    <Link href="/login" className="btn btn-primary w-100 mr-2">
-                                        Login
-                                    </Link>
-                                    <Link href="/register" className="btn btn-primary w-100">
-                                        Register
-                                    </Link>
-                                </div>
+                                <Link
+                                    href="/login"
+                                    className="btn btn-primary w-100 mt-4 d-block mx-auto"
+                                >
+                                    Login
+                                </Link>
+                                <Link
+                                    href="/register"
+                                    className="btn btn-primary w-100 my-2 d-block mx-auto"
+                                >
+                                    Register
+                                </Link>
+                                <Link
+                                    href="/password/reset"
+                                    className="btn btn-primary w-100 d-block mx-auto"
+                                >
+                                    Forgot Password
+                                </Link>
 
-                                <h5 className="d-block mx-auto mt-4 mb-3 text-white">
-                                    Create your account
+                                <h5 className="d-block mx-auto mt-5 mb-3 text-white">
+                                    Register your account
                                 </h5>
 
-                                <Form action="/register" method="post" className="text-left">
+                                {referral && (
+                                    <div className="alert alert-info">
+                                        Referred by: <strong>{referral}</strong>
+                                    </div>
+                                )}
+
+                                <Form action="/register" method="post" className="text-left mt-4">
                                     {({ errors, processing }) => (
                                         <div className="form">
                                             {referral && (
-                                                <div className="field-wrapper input">
-                                                    <input
-                                                        name="referral"
-                                                        type="text"
-                                                        defaultValue={referral}
-                                                        readOnly
-                                                        className="form-control"
-                                                    />
+                                                <input
+                                                    type="hidden"
+                                                    name="referral"
+                                                    value={referral}
+                                                />
+                                            )}
+
+                                            {Object.keys(errors).length > 0 && (
+                                                <div className="alert alert-danger">
+                                                    {Object.values(errors)[0]}
                                                 </div>
                                             )}
 
-                                            <div className="row">
-                                                <div className="col-md-6 field-wrapper input">
+                                            <div className="form-group">
+                                                <div className="input-group">
                                                     <input
-                                                        name="firstname"
                                                         type="text"
-                                                        placeholder="First Name"
                                                         className="form-control"
+                                                        name="fullname"
+                                                        placeholder="Enter your name"
                                                         required
                                                     />
-                                                    {errors.firstname && (
-                                                        <p className="text-danger small mt-1">
-                                                            {errors.firstname}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                                <div className="col-md-6 field-wrapper input">
-                                                    <input
-                                                        name="lastname"
-                                                        type="text"
-                                                        placeholder="Last Name"
-                                                        className="form-control"
-                                                        required
-                                                    />
-                                                    {errors.lastname && (
-                                                        <p className="text-danger small mt-1">
-                                                            {errors.lastname}
-                                                        </p>
-                                                    )}
                                                 </div>
                                             </div>
 
-                                            <div className="field-wrapper input">
-                                                <input
-                                                    name="username"
-                                                    type="text"
-                                                    placeholder="Username"
-                                                    className="form-control"
-                                                    required
-                                                />
-                                                {errors.username && (
-                                                    <p className="text-danger small mt-1">
-                                                        {errors.username}
-                                                    </p>
-                                                )}
+                                            <div className="form-group">
+                                                <div className="input-group">
+                                                    <input
+                                                        type="email"
+                                                        name="email"
+                                                        className="form-control"
+                                                        placeholder="Enter your email address"
+                                                        required
+                                                    />
+                                                </div>
                                             </div>
 
-                                            <div className="field-wrapper input">
-                                                <input
-                                                    name="email"
-                                                    type="email"
-                                                    placeholder="Email Address"
-                                                    className="form-control"
-                                                    required
-                                                />
-                                                {errors.email && (
-                                                    <p className="text-danger small mt-1">
-                                                        {errors.email}
-                                                    </p>
-                                                )}
+                                            <div className="form-group">
+                                                <div className="input-group">
+                                                    <input
+                                                        type="text"
+                                                        name="username"
+                                                        className="form-control"
+                                                        placeholder="Enter your username"
+                                                        required
+                                                    />
+                                                </div>
                                             </div>
 
-                                            <div className="field-wrapper input">
-                                                <input
-                                                    name="password"
-                                                    type="password"
-                                                    placeholder="Password"
-                                                    className="form-control"
-                                                    required
-                                                />
-                                                {errors.password && (
-                                                    <p className="text-danger small mt-1">
-                                                        {errors.password}
-                                                    </p>
-                                                )}
+                                            <div className="form-group">
+                                                <div className="input-group">
+                                                    <input
+                                                        type="password"
+                                                        name="password"
+                                                        className="form-control"
+                                                        placeholder="Enter your password"
+                                                        required
+                                                    />
+                                                </div>
                                             </div>
 
-                                            <div className="field-wrapper input">
-                                                <input
-                                                    name="password_confirmation"
-                                                    type="password"
-                                                    placeholder="Confirm Password"
-                                                    className="form-control"
-                                                    required
-                                                />
+                                            <div className="form-group">
+                                                <div className="input-group">
+                                                    <input
+                                                        type="password"
+                                                        name="password_confirmation"
+                                                        className="form-control"
+                                                        placeholder="Confirm Password"
+                                                        required
+                                                    />
+                                                </div>
                                             </div>
 
-                                            <button
-                                                type="submit"
-                                                disabled={processing}
-                                                className="btn btn-primary w-100"
-                                            >
-                                                {processing
-                                                    ? 'Creating Account...'
-                                                    : 'Create Account'}
-                                            </button>
+                                            <div className="field-wrapper terms_condition mb-3">
+                                                <div className="form-check ml-1">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="terms"
+                                                        id="termsCheck"
+                                                        className="form-check-input"
+                                                        required
+                                                    />
+                                                    <label
+                                                        htmlFor="termsCheck"
+                                                        className="form-check-label text-white ml-2"
+                                                    >
+                                                        I agree to the{' '}
+                                                        <Link href="/" className="text-warning">
+                                                            terms and conditions
+                                                        </Link>
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <div className="d-sm-flex justify-content-between">
+                                                <div className="field-wrapper">
+                                                    <button
+                                                        type="submit"
+                                                        disabled={processing}
+                                                        className="btn btn-primary"
+                                                    >
+                                                        {processing ? 'Registering...' : 'Register'}
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     )}
                                 </Form>

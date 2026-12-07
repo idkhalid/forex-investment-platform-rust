@@ -34,11 +34,7 @@ pub async fn create() -> Page {
 }
 
 pub async fn store(Valid(form): Valid<ForgotPasswordInput>) -> laravel::Result<Redirect> {
-    let Some(user) = User::query()
-        .filter(User::email.eq(&form.email))
-        .first()
-        .await?
-    else {
+    let Some(user) = User::query().filter(User::email.eq(&form.email)).first().await? else {
         invalid!(email => "We can't find a user with that email address.");
     };
 
@@ -51,16 +47,16 @@ pub async fn store(Valid(form): Valid<ForgotPasswordInput>) -> laravel::Result<R
         .delete()
         .await?;
 
-    db::query!(
-        "INSERT INTO password_resets (email, token, created_at) VALUES ({email}, {token}, {now_ts})"
-    )
-    .insert()
-    .await?;
+    db::query!("INSERT INTO password_resets (email, token, created_at) VALUES ({email}, {token}, {now_ts})")
+        .insert()
+        .await?;
 
     tracing::info!(email = %email, token = %token, "Password reset token generated");
 
-    Ok(redirect!(edit, token)
-        .with("status", "Password reset link generated. Enter your new password below."))
+    Ok(redirect!(edit, token).with(
+        "status",
+        "Password reset link generated. Enter your new password below.",
+    ))
 }
 
 #[laravel::auth::page(reset_password)]
@@ -79,11 +75,7 @@ pub async fn update_password(Valid(form): Valid<ResetPasswordInput>) -> laravel:
         invalid!(email => "This password reset token is invalid.");
     }
 
-    let Some(mut user) = User::query()
-        .filter(User::email.eq(&form.email))
-        .first()
-        .await?
-    else {
+    let Some(mut user) = User::query().filter(User::email.eq(&form.email)).first().await? else {
         invalid!(email => "User not found.");
     };
 

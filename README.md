@@ -6,22 +6,26 @@ A full-stack forex & cryptocurrency investment and demo trading platform built w
 
 ## Features
 
-- **Multi-Wallet System:** Separate `deposit_wallet`, `interest_wallet`, and `balance_demo` balances with atomic database transactions (`db::transaction`) and full `transactions` ledger tracking.
+- **1:1 Cork & ViserLab Theme Parity:** Exact 1:1 layout, forms, modals, expandable cards, and stylesheets from the original Laravel PHP platform (`cork` user dashboard, `landing2` marketing pages, and `ViserLab` default-version Admin Panel).
+- **Multi-Wallet System:** Separate `deposit_wallet`, `interest_wallet`, and `balance_demo` (`FREE` / `REAL` mode) balances with atomic database transactions (`db::transaction`) and full `transactions` ledger tracking.
+- **Profile, Bank Account (`rekening`) & Avatar Uploads (`/user/profile-setting`):**
+  - Full user profile settings including **Bank Type**, **Account Number**, **Name of Account** (`users.rekening` JSON), full address fields, and multipart **Profile Picture** upload stored directly to `public/assets/images/user/profile/`.
 - **Investment Plans & Automated Scheduler:**
-  - Flexible min/max or fixed-amount plans with percentage or fixed returns and optional capital-back or lifetime schedules.
+  - Flexible min/max or fixed-amount plans with percentage or fixed returns, custom `TimeSetting` intervals (`Jam`, `Hari`, `Minggu`, `Bulan`, `Tahun`), and optional capital-back or lifetime schedules.
+  - Plan purchase from `deposit_wallet`, `interest_wallet`, or direct `checkout` deposit flow (`/planCalculator` live profit preview included).
   - Built-in background scheduler (`src/console/mod.rs`) running every 5 minutes to distribute interest payouts while skipping configured `off_day` weekdays and `holidays`.
-- **Demo Trading Terminal (`/user/trade`):**
-  - Embedded TradingView chart widget and live ticker tape.
-  - Buy/Sell orders (`30s` to `1M` durations) backed by live BTC/USD market pricing (Coinlore API) and automated 1-minute server-side settlement.
+- **Binary & Forex Trading Terminal (`/user/trade`):**
+  - Embedded TradingView chart widget, live ticker tape, 19 Forex & Crypto pairs (`BTC`, `ETH`, `EUR/USD`, `GBP/USD`, `USD/JPY`, `XAU`, etc.), Buy/Sell orders (`30s` to `1mo` durations), live trade detail endpoint (`/user/detaildata/{id}`), and automated 1-minute settlement.
 - **Multi-Level Referral System:**
-  - Referral registration links (`/register/{username}`), configurable commission levels for `deposit`, `invest`, and `interest`, and promotional HTML banner tools (`/user/promotional-tool`).
-- **Deposits, Withdrawals & Balance Transfer:**
-  - Deposit and withdrawal request workflows with fee calculation, history logs, and admin approval/rejection (automatic refund to `interest_wallet` on withdrawal rejection).
-  - User-to-user `deposit_wallet` balance transfer with configurable fixed and percentage fees.
-- **Security & Support:**
-  - Session authentication for users and admins, Google Authenticator TOTP 2FA (`/user/twofactor`), profile & password management, and support tickets (`/ticket`).
-- **Admin Panel (`/admin`):**
-  - Overview stats, user ban/unban & balance adjustments, investment plan creation & toggling, deposit/withdrawal approvals, support ticket replies, and general settings (`/admin/setting`).
+  - Referral registration links (`/register/{username}`), configurable multi-level commission percentages for `deposit`, `invest`, and `interest`, commission logs, and promotional banner tools (`/user/promotional-tool`).
+- **3-Step Manual Deposits, Withdrawals & Balance Transfer:**
+  - **3-Step Manual Deposit Flow** (`/user/deposit` -> `/user/deposit/preview` -> `/user/deposit/manual`) rendering dynamic admin-configured text/textarea/file fields and saving uploaded payment proof images to `public/assets/images/verify/deposit/`.
+  - **Dual Withdrawal Modes** (`/user/withdraw`): quick USDT/Bank withdrawal using the user's saved `rekening` destination, plus 2-step `WithdrawMethod` preview & dynamic form submission (`/user/withdraw/preview`).
+  - User-to-user balance transfer (`/user/transfer-balance`) from either `deposit_wallet` or `interest_wallet` with live fixed + percentage charge calculation.
+- **Security, Public CMS & Support Tickets:**
+  - Username or email login (`/login` & `/admin/login`), full-name registration with login IP/browser/OS history (`user_logins`) and admin notifications (`admin_notifications`), Google Authenticator TOTP 2FA (`/user/twofactor`), public `/blog`, `/contact`, `/plan`, and `/links/{slug}/{id}` CMS pages, and multi-attachment support tickets (`/ticket`, `/ticket/new`, `/ticket/download/{id}`).
+- **Full Admin Panel (`/admin`):**
+  - Complete ViserLab Admin Panel: 16-card overview dashboard, user detail editor (`rekening`, `freelive`, `balance_demo`, verification flags, add/subtract balance modal), manual deposit gateway & withdraw method CRUD with dynamic form builders and image uploads, deposit/withdrawal proof inspection & approval/rejection modals, multi-level referral generator, time settings, plan CRUD, buy/sell trade log, user login history, support ticket replies with attachments, logo/favicon upload, and general settings.
 - **REST API (`/api/*`):**
   - Stateless Bearer token authentication (`ApiTokens` `RequestGuard` with SHA-256 hashed tokens) for `/api/login`, `/api/register`, `/api/general-setting`, and `/api/user/dashboard`.
 
@@ -100,7 +104,7 @@ A full-stack forex & cryptocurrency investment and demo trading platform built w
    cargo run -- migrate:fresh --seed
    ```
 
-   This runs all 24 migrations and seeds default settings, time intervals, investment plans, referral levels, deposit gateways, withdrawal methods, promotional banners, and default accounts.
+   This runs all 30 migrations and seeds 1:1 reference settings, time intervals, investment plans, referral levels, manual deposit gateways, withdrawal methods, promotional banners, CMS pages, and default accounts.
 
 6. **Start the development server:**
 
@@ -115,8 +119,9 @@ A full-stack forex & cryptocurrency investment and demo trading platform built w
 
 ## Default Seeded Accounts
 
-- **User Account:** `test@example.com` / `password` (`/login`)
-- **Admin Account:** `admin@autotrading.my.id` / `password` (`/admin/login`)
+- **User Account:** `testuser` (or `test@example.com`) / `password` (`/login`)
+- **Reference User Account:** `dirhank` (or `dirhank@autotrading.my.id`) / `password` (`/login`)
+- **Admin Account:** `admin` (or `admin@autotrading.my.id`) / `password` (`/admin/login`)
 
 > **Note:** Change default credentials before deploying to production.
 

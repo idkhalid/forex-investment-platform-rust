@@ -1,7 +1,13 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
 
+interface ResetPasswordProps {
+    token: string;
+    email: string;
+}
+
 const authStyles = [
+    'https://fonts.googleapis.com/css?family=Nunito:400,600,700',
     '/assets/templates/cork/bootstrap/css/bootstrap.min.css',
     '/assets/templates/cork/css/plugins.css',
     '/assets/templates/cork/css/authentication/form-2.css',
@@ -15,15 +21,23 @@ body {
     margin: auto;
     background: url(/assets/images/frontend/login/5fce3a1188a8616073508055.jpg) no-repeat fixed center !important;
     background-size: cover !important;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+}
+.form-form .form-form-wrap {
+    height: auto !important;
+    min-height: 70vh !important;
+    padding: 40px 0;
 }
 .form-form .form-container .form-content {
     display: block;
     width: 90% !important;
+    max-width: 480px;
     margin: auto;
     text-align: center;
     border: 4px solid #fff !important;
     padding: 25px;
-    background: rgba(0, 0, 0, 0.75) !important;
+    background: rgba(0, 0, 0, 0.7) !important;
     border-radius: 15px;
 }
 .btn-primary {
@@ -31,25 +45,25 @@ body {
     box-shadow: 0 0 0 transparent !important;
     border: none !important;
     font-size: 16px;
-    color: #fff;
+    color: #fff !important;
     padding: 13px !important;
 }
 input.form-control {
     border: 1px solid #7c7b80 !important;
     background: rgba(0, 0, 0, 0.5) !important;
     color: #fff !important;
-    height: 52px;
+    height: 60px;
     padding-left: 15px !important;
-    font-size: 15px;
+    font-size: 16px;
 }
 `;
 
-export default function ResetPassword({ token }: { token: string }) {
+export default function ResetPassword({ token, email }: ResetPasswordProps) {
     useThemeStyles(authStyles, 'form', authInlineCss);
 
     return (
         <>
-            <Head title="Set New Password" />
+            <Head title="Reset Password" />
             <div className="form-container outer">
                 <div className="form-form">
                     <div className="form-form-wrap">
@@ -65,58 +79,55 @@ export default function ResetPassword({ token }: { token: string }) {
                                 </Link>
 
                                 <h5 className="d-block mx-auto mt-4 mb-3 text-white">
-                                    Set New Password
+                                    Reset Password
                                 </h5>
 
                                 <Form action="/password/reset" method="post" className="text-left">
                                     {({ errors, processing }) => (
                                         <div className="form">
                                             <input type="hidden" name="token" value={token} />
-
-                                            <div className="field-wrapper input">
+                                            {Object.keys(errors).length > 0 && (
+                                                <div className="alert alert-danger">
+                                                    {Object.values(errors)[0]}
+                                                </div>
+                                            )}
+                                            <div className="form-group">
+                                                <label className="text-white">Email Address</label>
                                                 <input
                                                     type="email"
-                                                    className="form-control"
                                                     name="email"
+                                                    defaultValue={email}
+                                                    className="form-control"
                                                     placeholder="Email Address"
                                                     required
                                                 />
-                                                {errors.email && (
-                                                    <p className="text-danger small mt-1">
-                                                        {errors.email}
-                                                    </p>
-                                                )}
                                             </div>
-
-                                            <div className="field-wrapper input">
+                                            <div className="form-group">
+                                                <label className="text-white">Password</label>
                                                 <input
                                                     type="password"
-                                                    className="form-control"
                                                     name="password"
-                                                    placeholder="New Password"
+                                                    className="form-control"
+                                                    placeholder="Password"
                                                     required
                                                 />
-                                                {errors.password && (
-                                                    <p className="text-danger small mt-1">
-                                                        {errors.password}
-                                                    </p>
-                                                )}
                                             </div>
-
-                                            <div className="field-wrapper input">
+                                            <div className="form-group">
+                                                <label className="text-white">
+                                                    Confirm Password
+                                                </label>
                                                 <input
                                                     type="password"
-                                                    className="form-control"
                                                     name="password_confirmation"
+                                                    className="form-control"
                                                     placeholder="Confirm Password"
                                                     required
                                                 />
                                             </div>
-
                                             <button
                                                 type="submit"
                                                 disabled={processing}
-                                                className="btn btn-primary w-100"
+                                                className="btn btn-primary w-100 mt-3"
                                             >
                                                 {processing ? 'Updating...' : 'Reset Password'}
                                             </button>

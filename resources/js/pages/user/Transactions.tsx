@@ -1,5 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
+import UserBreadcrumb from '../../components/UserBreadcrumb';
 import UserLayout from '../../layouts/UserLayout';
+import type { SharedProps } from '../../types';
 
 interface TransactionItem {
     id: number;
@@ -8,75 +10,80 @@ interface TransactionItem {
     amount: string;
     charge: string;
     post_balance: string;
+    wallet_type: string;
     details: string | null;
+    created_at: string;
+}
+
+interface TransactionsProps {
+    walletType: string;
+    pageTitle?: string;
+    transactions: TransactionItem[];
 }
 
 export default function Transactions({
-    walletType,
+    pageTitle = 'Transaction History',
     transactions,
-}: {
-    walletType: string;
-    transactions: TransactionItem[];
-}) {
+}: TransactionsProps) {
+    const { general } = usePage<SharedProps>().props;
+    const curSym = general?.cur_sym ?? 'Rp';
+
     return (
         <UserLayout>
-            <Head title="Transactions" />
-            <div className="cork-card p-4 mt-2">
-                <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap">
-                    <h5 className="text-white mb-0">Transactions</h5>
-                    <div>
-                        <Link
-                            href="/user/transactions/deposit-wallet"
-                            className={`btn btn-sm mr-2 ${
-                                walletType === 'deposit_wallet'
-                                    ? 'btn-warning'
-                                    : 'btn-outline-secondary'
-                            }`}
+            <Head title={pageTitle} />
+            <div className="row layout-top-spacing" id="cancel-row">
+                <UserBreadcrumb title={pageTitle} />
+
+                <div className="col-xl-12 col-lg-12 col-sm-12 layout-spacing">
+                    {transactions.length === 0 ? (
+                        <div
+                            className="widget-content widget-content-area br-6 p-4 text-center text-muted"
+                            style={{
+                                background: '#1f1f1f',
+                                borderRadius: '5px',
+                                boxShadow: '0 0 10px rgba(255,255,255, 0.1)',
+                            }}
                         >
-                            Deposit Wallet
-                        </Link>
-                        <Link
-                            href="/user/transactions/interest-wallet"
-                            className={`btn btn-sm ${
-                                walletType === 'interest_wallet'
-                                    ? 'btn-warning'
-                                    : 'btn-outline-secondary'
-                            }`}
-                        >
-                            Interest Wallet
-                        </Link>
-                    </div>
-                </div>
-                <div className="table-responsive">
-                    <table className="table table-dark table-striped mb-0">
-                        <thead>
-                            <tr>
-                                <th>TRX</th>
-                                <th>Amount</th>
-                                <th>Charge</th>
-                                <th>Post Balance</th>
-                                <th>Details</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {transactions.map((t) => (
-                                <tr key={t.id}>
-                                    <td>{t.trx}</td>
-                                    <td
-                                        className={
-                                            t.trx_type === '+' ? 'text-success' : 'text-danger'
-                                        }
-                                    >
-                                        {t.trx_type}
-                                        {t.amount}
-                                    </td>
-                                    <td>{t.charge}</td>
-                                    <td>{t.post_balance}</td>
-                                    <td>{t.details}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            No result found
+                        </div>
+                    ) : (
+                        transactions.map((data) => (
+                            <div
+                                key={data.id}
+                                className="widget-content widget-content-area br-6 p-3 mb-3"
+                                style={{
+                                    background: '#1f1f1f',
+                                    borderRadius: '5px',
+                                    boxShadow: '0 0 10px rgba(255,255,255, 0.1)',
+                                }}
+                            >
+                                <div className="row">
+                                    <div className="col-8 text-white" style={{ fontSize: '16px' }}>
+                                        <b>#{data.trx}</b>
+                                    </div>
+                                    <div className="col-4 text-right" style={{ fontSize: '16px' }}>
+                                        <strong
+                                            className={
+                                                data.trx_type === '+'
+                                                    ? 'text-success'
+                                                    : 'text-danger'
+                                            }
+                                        >
+                                            {data.trx_type === '+' ? '+' : '-'}{' '}
+                                            {Number(data.amount)} {curSym}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                <div className="row mt-2" id="TrxFooter">
+                                    <div className="col-12">{data.details}</div>
+                                    <div className="col-12 mt-2 text-muted">
+                                        {new Date(data.created_at).toLocaleString()}
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    )}
                 </div>
             </div>
         </UserLayout>

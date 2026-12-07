@@ -1,7 +1,7 @@
-use laravel::model::{BelongsTo, model};
+use laravel::model::{BelongsTo, HasMany, model};
 use laravel::time::Timestamp;
 
-use crate::models::SupportTicket;
+use crate::models::{SupportAttachment, SupportTicket};
 
 #[model]
 pub struct SupportMessage {
@@ -15,4 +15,6 @@ pub struct SupportMessage {
 
     #[belongs_to(foreign_key = "supportticket_id")]
     pub ticket: BelongsTo<SupportTicket>,
+    #[has_many]
+    pub attachments: HasMany<SupportAttachment>,
 }

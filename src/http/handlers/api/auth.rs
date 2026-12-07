@@ -36,11 +36,7 @@ pub struct ApiRegisterInput {
 }
 
 pub async fn login(Valid(form): Valid<ApiLoginInput>) -> laravel::Result<Json<Value>> {
-    let Some(mut user) = User::query()
-        .filter(User::email.eq(&form.email))
-        .first()
-        .await?
-    else {
+    let Some(mut user) = User::query().filter(User::email.eq(&form.email)).first().await? else {
         invalid!(email => "These credentials do not match our records.");
     };
 

@@ -36,9 +36,7 @@ async fn user_can_enable_and_disable_google_twofactor(app: Application) -> larav
 }
 
 #[laravel::test]
-async fn user_can_view_promotional_tools_and_commissions(
-    app: Application,
-) -> laravel::Result<()> {
+async fn user_can_view_promotional_tools_and_commissions(app: Application) -> laravel::Result<()> {
     create!(PromotionTool {
         name: "Test Banner".to_string(),
         banner: "/assets/images/default.png".to_string(),
@@ -47,10 +45,7 @@ async fn user_can_view_promotional_tools_and_commissions(
 
     let user = User::factory().create().await?;
 
-    app.get("/user/promotional-tool")
-        .acting_as(&user)
-        .await
-        .assert_ok();
+    app.get("/user/promotional-tool").acting_as(&user).await.assert_ok();
 
     app.get("/user/referral/commissions/deposit")
         .acting_as(&user)

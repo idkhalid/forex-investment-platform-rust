@@ -37,10 +37,7 @@ async fn user_can_request_and_reset_password(app: Application) -> laravel::Resul
         .assert_redirect_to("/login");
 
     app.post("/login")
-        .form([
-            ("email", "resetme@example.com"),
-            ("password", "NewResetPass123!"),
-        ])
+        .form([("email", "resetme@example.com"), ("password", "NewResetPass123!")])
         .await
         .assert_redirect_to("/user/dashboard")
         .assert_authenticated();
@@ -65,9 +62,7 @@ async fn visitor_can_subscribe_to_newsletter(app: Application) -> laravel::Resul
 }
 
 #[laravel::test]
-async fn admin_can_manage_holidays_offdays_reports_and_promotions(
-    app: Application,
-) -> laravel::Result<()> {
+async fn admin_can_manage_holidays_offdays_reports_and_promotions(app: Application) -> laravel::Result<()> {
     create!(GeneralSetting {
         off_day: Some("{}".to_string()),
     })
@@ -98,21 +93,12 @@ async fn admin_can_manage_holidays_offdays_reports_and_promotions(
         .acting_as(&admin)
         .await
         .assert_ok();
-    app.get("/admin/report/invests")
-        .acting_as(&admin)
-        .await
-        .assert_ok();
-    app.get("/admin/report/commissions")
-        .acting_as(&admin)
-        .await
-        .assert_ok();
+    app.get("/admin/report/invests").acting_as(&admin).await.assert_ok();
+    app.get("/admin/report/commissions").acting_as(&admin).await.assert_ok();
 
     app.post("/admin/promotional-tool")
         .acting_as(&admin)
-        .form([
-            ("name", "Holiday Banner"),
-            ("banner", "/assets/images/default.png"),
-        ])
+        .form([("name", "Holiday Banner"), ("banner", "/assets/images/default.png")])
         .await
         .assert_redirect_to("/admin/promotional-tool");
 

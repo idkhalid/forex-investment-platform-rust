@@ -5,9 +5,7 @@ use laravel::testing::prelude::*;
 use app::models::{Plan, SupportMessage, SupportTicket, User};
 
 #[laravel::test]
-async fn user_and_admin_can_exchange_support_ticket_replies(
-    app: Application,
-) -> laravel::Result<()> {
+async fn user_and_admin_can_exchange_support_ticket_replies(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let admin = User::factory().admin().create().await?;
 
@@ -87,10 +85,7 @@ async fn admin_can_manage_users_and_plans(app: Application) -> laravel::Result<(
         .await
         .assert_redirect_to("/admin/plans");
 
-    let plan = Plan::query()
-        .filter(Plan::name.eq("VIP Plan"))
-        .first()
-        .await?;
+    let plan = Plan::query().filter(Plan::name.eq("VIP Plan")).first().await?;
     assert!(plan.is_some());
 
     Ok(())

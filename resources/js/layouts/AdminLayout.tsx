@@ -5,239 +5,540 @@ import { useThemeStyles } from '../hooks/useThemeStyles';
 import type { SharedProps } from '../types';
 
 interface AdminLayoutProps {
+    title?: string;
+    actions?: ReactNode;
     children: ReactNode;
 }
 
-const corkStyles = [
-    '/assets/templates/cork/bootstrap/css/bootstrap.min.css',
-    '/assets/templates/cork/css/plugins.css',
-    '/assets/templates/cork/css/dashboard/dash_1.css',
-    '/assets/templates/cork/css/widgets/modules-widgets.css',
+const adminStyles = [
+    '/assets/admin/css/vendor/bootstrap.min.css',
+    '/assets/admin/css/all.min.css',
+    '/assets/admin/css/line-awesome.min.css',
+    '/assets/admin/css/app.css',
 ];
 
-const corkInlineCss = `
-body {
-    color: #888ea8;
-    height: 100%;
-    font-size: 0.875rem;
-    background: #2f2f2e !important;
-    overflow-x: hidden;
+const adminInlineCss = `
+#sidebar__menuWrapper {
     overflow-y: auto;
-    font-family: 'Nunito', sans-serif;
+    max-height: calc(100vh - 95px);
 }
-.navbar {
-    background: #242a34 !important;
-}
-.sub-header-container .navbar {
-    background: #ff9901 !important;
-    border-radius: 0;
-    padding: 9px 0;
-    min-height: 53px;
-    width: 100%;
-}
-#sidebar {
-    background: #232529 !important;
-}
-#sidebar ul.menu-categories li.menu > .dropdown-toggle {
-    color: rgba(255, 255, 255, 0.75) !important;
+.sidebar-submenu.sidebar-submenu__open {
+    display: block;
 }
 .cork-card {
-    background: #1f1f1f !important;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.1) !important;
-    border: none !important;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 0.75rem 1.5rem rgba(18, 38, 63, 0.03);
+    border: 1px solid #e5e9f2;
+    color: #5b6e88;
 }
-.form-control {
-    border: 1px solid #242424 !important;
-    background: #333333 !important;
-    color: #fff !important;
+.modal-backdrop-react {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+}
+.modal-backdrop-react .modal-dialog {
+    width: 100%;
+    margin: auto;
 }
 `;
 
-export default function AdminLayout({ children }: AdminLayoutProps) {
-    useThemeStyles(corkStyles, '', corkInlineCss);
-    const { auth, status } = usePage<SharedProps>().props;
-    const [sidebarOpen, setSidebarOpen] = useState(true);
+export default function AdminLayout({ title, actions, children }: AdminLayoutProps) {
+    useThemeStyles(adminStyles, '', adminInlineCss);
+    const { url, props } = usePage<SharedProps>();
+    const { auth, status, general } = props;
+
+    const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+    const [profileOpen, setProfileOpen] = useState(false);
+
+    const isPath = (prefix: string) => url.startsWith(prefix);
+
+    const [openGroup, setOpenGroup] = useState<string>(() => {
+        if (isPath('/admin/time-setting') || isPath('/admin/plans')) return 'plans';
+        if (isPath('/admin/user') || isPath('/admin/users')) return 'users';
+        if (isPath('/admin/deposit')) return 'deposits';
+        if (isPath('/admin/withdraw')) return 'withdrawals';
+        if (isPath('/admin/tickets')) return 'tickets';
+        if (isPath('/admin/report')) return 'reports';
+        return '';
+    });
+
+    const toggleGroup = (key: string) => {
+        setOpenGroup((prev) => (prev === key ? '' : key));
+    };
 
     return (
-        <>
-            <div className="header-container fixed-top">
-                <header className="header navbar navbar-expand-sm">
-                    <Link href="/admin/dashboard" className="d-block mx-auto">
-                        <img
-                            src="/assets/images/logoIcon/logo.png"
-                            className="navbar-logo"
-                            alt="logo"
-                            style={{ width: '190px' }}
-                        />
-                    </Link>
-                </header>
+        <div className="page-wrapper default-version">
+            <div
+                className={`sidebar capsule--rounded bg_img overlay--dark ${mobileSidebarOpen ? 'open' : ''}`}
+                style={{ backgroundImage: "url('/assets/admin/images/sidebar/2.jpg')" }}
+            >
+                <button
+                    type="button"
+                    className="res-sidebar-close-btn"
+                    onClick={() => setMobileSidebarOpen(false)}
+                >
+                    <i className="las la-times" />
+                </button>
+                <div className="sidebar__inner">
+                    <div className="sidebar__logo">
+                        <Link href="/admin/dashboard" className="sidebar__main-logo">
+                            <img src="/assets/images/logoIcon/logo.png" alt="logo" />
+                        </Link>
+                        <Link href="/admin/dashboard" className="sidebar__logo-shape">
+                            <img src="/assets/images/logoIcon/favicon.png" alt="favicon" />
+                        </Link>
+                    </div>
+
+                    <div className="sidebar__menu-wrapper" id="sidebar__menuWrapper">
+                        <ul className="sidebar__menu">
+                            <li
+                                className={`sidebar-menu-item ${url === '/admin/dashboard' ? 'active' : ''}`}
+                            >
+                                <Link href="/admin/dashboard" className="nav-link">
+                                    <i className="menu-icon las la-home" />
+                                    <span className="menu-title">Dashboard</span>
+                                </Link>
+                            </li>
+
+                            <li
+                                className={`sidebar-menu-item ${isPath('/admin/referral') ? 'active' : ''}`}
+                            >
+                                <Link href="/admin/referral" className="nav-link">
+                                    <i className="menu-icon las la-tree" />
+                                    <span className="menu-title">Manage Referral</span>
+                                </Link>
+                            </li>
+
+                            <li className="sidebar-menu-item sidebar-dropdown">
+                                <a
+                                    href="#plans"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleGroup('plans');
+                                    }}
+                                    className={openGroup === 'plans' ? 'side-menu--open' : ''}
+                                >
+                                    <i className="menu-icon las la-clipboard-check" />
+                                    <span className="menu-title">Plan Manage</span>
+                                </a>
+                                <div
+                                    className={`sidebar-submenu ${openGroup === 'plans' ? 'sidebar-submenu__open' : ''}`}
+                                >
+                                    <ul>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/time-setting') ? 'active' : ''}`}
+                                        >
+                                            <Link href="/admin/time-setting" className="nav-link">
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Time Manage</span>
+                                            </Link>
+                                        </li>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/plans') ? 'active' : ''}`}
+                                        >
+                                            <Link href="/admin/plans" className="nav-link">
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Plan Manage</span>
+                                            </Link>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <li className="sidebar-menu-item sidebar-dropdown">
+                                <a
+                                    href="#users"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleGroup('users');
+                                    }}
+                                    className={openGroup === 'users' ? 'side-menu--open' : ''}
+                                >
+                                    <i className="menu-icon las la-users" />
+                                    <span className="menu-title">Manage Users</span>
+                                </a>
+                                <div
+                                    className={`sidebar-submenu ${openGroup === 'users' ? 'sidebar-submenu__open' : ''}`}
+                                >
+                                    <ul>
+                                        <li
+                                            className={`sidebar-menu-item ${url === '/admin/users' ? 'active' : ''}`}
+                                        >
+                                            <Link href="/admin/users" className="nav-link">
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">All Users</span>
+                                            </Link>
+                                        </li>
+                                        <li
+                                            className={`sidebar-menu-item ${url === '/admin/users?scope=active' ? 'active' : ''}`}
+                                        >
+                                            <Link
+                                                href="/admin/users?scope=active"
+                                                className="nav-link"
+                                            >
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Active Users</span>
+                                            </Link>
+                                        </li>
+                                        <li
+                                            className={`sidebar-menu-item ${url === '/admin/users?scope=banned' ? 'active' : ''}`}
+                                        >
+                                            <Link
+                                                href="/admin/users?scope=banned"
+                                                className="nav-link"
+                                            >
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Banned Users</span>
+                                            </Link>
+                                        </li>
+                                        <li
+                                            className={`sidebar-menu-item ${url === '/admin/users?scope=email_unverified' ? 'active' : ''}`}
+                                        >
+                                            <Link
+                                                href="/admin/users?scope=email_unverified"
+                                                className="nav-link"
+                                            >
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Email Unverified</span>
+                                            </Link>
+                                        </li>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/users/login/history') ? 'active' : ''}`}
+                                        >
+                                            <Link
+                                                href="/admin/users/login/history"
+                                                className="nav-link"
+                                            >
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Login History</span>
+                                            </Link>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <li className="sidebar-menu-item sidebar-dropdown">
+                                <a
+                                    href="#deposits"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleGroup('deposits');
+                                    }}
+                                    className={openGroup === 'deposits' ? 'side-menu--open' : ''}
+                                >
+                                    <i className="menu-icon las la-credit-card" />
+                                    <span className="menu-title">Deposit System</span>
+                                </a>
+                                <div
+                                    className={`sidebar-submenu ${openGroup === 'deposits' ? 'sidebar-submenu__open' : ''}`}
+                                >
+                                    <ul>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/deposit/gateway/manual') ? 'active' : ''}`}
+                                        >
+                                            <Link
+                                                href="/admin/deposit/gateway/manual"
+                                                className="nav-link"
+                                            >
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Manual Gateways</span>
+                                            </Link>
+                                        </li>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/deposits') ? 'active' : ''}`}
+                                        >
+                                            <Link href="/admin/deposits" className="nav-link">
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">All Deposits</span>
+                                            </Link>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <li className="sidebar-menu-item sidebar-dropdown">
+                                <a
+                                    href="#withdrawals"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleGroup('withdrawals');
+                                    }}
+                                    className={
+                                        openGroup === 'withdrawals' ? 'side-menu--open' : ''
+                                    }
+                                >
+                                    <i className="menu-icon la la-bank" />
+                                    <span className="menu-title">Withdrawals</span>
+                                </a>
+                                <div
+                                    className={`sidebar-submenu ${openGroup === 'withdrawals' ? 'sidebar-submenu__open' : ''}`}
+                                >
+                                    <ul>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/withdraw/method') ? 'active' : ''}`}
+                                        >
+                                            <Link
+                                                href="/admin/withdraw/method"
+                                                className="nav-link"
+                                            >
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Withdraw Methods</span>
+                                            </Link>
+                                        </li>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/withdrawals') ? 'active' : ''}`}
+                                        >
+                                            <Link href="/admin/withdrawals" className="nav-link">
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Withdrawals Log</span>
+                                            </Link>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <li
+                                className={`sidebar-menu-item ${isPath('/admin/tickets') ? 'active' : ''}`}
+                            >
+                                <Link href="/admin/tickets" className="nav-link">
+                                    <i className="menu-icon la la-ticket" />
+                                    <span className="menu-title">Support Ticket</span>
+                                </Link>
+                            </li>
+
+                            <li className="sidebar-menu-item sidebar-dropdown">
+                                <a
+                                    href="#reports"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleGroup('reports');
+                                    }}
+                                    className={openGroup === 'reports' ? 'side-menu--open' : ''}
+                                >
+                                    <i className="menu-icon la la-list" />
+                                    <span className="menu-title">Report</span>
+                                </a>
+                                <div
+                                    className={`sidebar-submenu ${openGroup === 'reports' ? 'sidebar-submenu__open' : ''}`}
+                                >
+                                    <ul>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/report/transactions') ? 'active' : ''}`}
+                                        >
+                                            <Link
+                                                href="/admin/report/transactions"
+                                                className="nav-link"
+                                            >
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Transaction Log</span>
+                                            </Link>
+                                        </li>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/report/invests') ? 'active' : ''}`}
+                                        >
+                                            <Link
+                                                href="/admin/report/invests"
+                                                className="nav-link"
+                                            >
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Invest Plan Log</span>
+                                            </Link>
+                                        </li>
+                                        <li
+                                            className={`sidebar-menu-item ${isPath('/admin/report/commissions') ? 'active' : ''}`}
+                                        >
+                                            <Link
+                                                href="/admin/report/commissions"
+                                                className="nav-link"
+                                            >
+                                                <i className="menu-icon las la-dot-circle" />
+                                                <span className="menu-title">Commission Log</span>
+                                            </Link>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <li
+                                className={`sidebar-menu-item ${isPath('/admin/promotional-tool') ? 'active' : ''}`}
+                            >
+                                <Link href="/admin/promotional-tool" className="nav-link">
+                                    <i className="menu-icon las la-ad" />
+                                    <span className="menu-title">Promotional Tool</span>
+                                </Link>
+                            </li>
+
+                            <li
+                                className={`sidebar-menu-item ${isPath('/admin/buysell') ? 'active' : ''}`}
+                            >
+                                <Link href="/admin/buysell" className="nav-link">
+                                    <i className="menu-icon las la-exchange-alt" />
+                                    <span className="menu-title">Buy Sell</span>
+                                </Link>
+                            </li>
+
+                            <li
+                                className={`sidebar-menu-item ${isPath('/admin/subscribers') ? 'active' : ''}`}
+                            >
+                                <Link href="/admin/subscribers" className="nav-link">
+                                    <i className="menu-icon las la-thumbs-up" />
+                                    <span className="menu-title">Subscribers</span>
+                                </Link>
+                            </li>
+
+                            <li className="sidebar__menu-header">Settings</li>
+
+                            <li
+                                className={`sidebar-menu-item ${isPath('/admin/setting') ? 'active' : ''}`}
+                            >
+                                <Link href="/admin/setting" className="nav-link">
+                                    <i className="menu-icon las la-life-ring" />
+                                    <span className="menu-title">General &amp; Logo Setting</span>
+                                </Link>
+                            </li>
+
+                            <li
+                                className={`sidebar-menu-item ${isPath('/admin/holiday-setting') ? 'active' : ''}`}
+                            >
+                                <Link href="/admin/holiday-setting" className="nav-link">
+                                    <i className="menu-icon la la-toggle-off" />
+                                    <span className="menu-title">Holiday Setting</span>
+                                </Link>
+                            </li>
+
+                            <li
+                                className={`sidebar-menu-item ${isPath('/admin/notifications') ? 'active' : ''}`}
+                            >
+                                <Link href="/admin/notifications" className="nav-link">
+                                    <i className="menu-icon las la-bell" />
+                                    <span className="menu-title">Notifications</span>
+                                </Link>
+                            </li>
+                        </ul>
+
+                        <div className="text-center my-3 text-uppercase">
+                            <span className="text--primary">
+                                {general?.sitename ?? 'OCFX World'}
+                            </span>{' '}
+                            <span className="text--success">V2.0</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div className="sub-header-container">
-                <header className="header navbar navbar-expand-sm pt-3">
-                    <a
-                        href="#sidebar"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            setSidebarOpen((v) => !v);
-                        }}
-                        className="sidebarCollapse"
-                        data-placement="bottom"
+            <nav className="navbar-wrapper">
+                <div className="navbar__left">
+                    <button
+                        type="button"
+                        className="res-sidebar-open-btn"
+                        onClick={() => setMobileSidebarOpen(true)}
                     >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 22 22"
-                            fill="#ffffff"
-                            stroke="#ffffff"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="feather feather-menu"
-                        >
-                            <line x1="3" y1="12" x2="21" y2="12" />
-                            <line x1="3" y1="6" x2="21" y2="6" />
-                            <line x1="3" y1="18" x2="21" y2="18" />
-                        </svg>
-                    </a>
-                    <ul className="navbar-item flex-row ml-auto mr-3 mb-0 d-flex align-items-center list-unstyled">
-                        <li className="nav-item mr-3 text-dark font-weight-bold">
-                            Admin: {auth.user?.username}
-                        </li>
-                        <li className="nav-item">
-                            <Link href="/user/dashboard" className="btn btn-sm btn-dark">
-                                User View
+                        <i className="las la-bars" />
+                    </button>
+                </div>
+
+                <div className="navbar__right">
+                    <ul className="navbar__action-list">
+                        <li>
+                            <Link
+                                href="/admin/notifications"
+                                className="primary--layer"
+                                title="Notifications"
+                            >
+                                <i className="las la-bell text--primary" />
                             </Link>
                         </li>
-                    </ul>
-                </header>
-            </div>
 
-            <div
-                className={`main-container ${sidebarOpen ? '' : 'sidebar-closed sbar-open'}`}
-                id="container"
-                style={{ marginTop: '115px' }}
-            >
-                <div className="sidebar-wrapper sidebar-theme">
-                    <nav id="sidebar">
-                        <ul className="list-unstyled menu-categories">
-                            <li className="menu mt-3">
-                                <Link href="/admin/dashboard" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-tachometer-alt mr-2" />
-                                        <span>Dashboard</span>
-                                    </div>
+                        <li className={`dropdown ${profileOpen ? 'show' : ''}`}>
+                            <button
+                                type="button"
+                                onClick={() => setProfileOpen((v) => !v)}
+                                aria-expanded={profileOpen}
+                            >
+                                <span className="navbar-user">
+                                    <span className="navbar-user__thumb">
+                                        <img
+                                            src={
+                                                auth.user?.image
+                                                    ? `/assets/images/user/profile/${auth.user.image}`
+                                                    : '/assets/images/default.png'
+                                            }
+                                            alt="admin"
+                                        />
+                                    </span>
+                                    <span className="navbar-user__info">
+                                        <span className="navbar-user__name">
+                                            {auth.user?.username ?? 'admin'}
+                                        </span>
+                                    </span>
+                                    <span className="icon">
+                                        <i className="las la-chevron-circle-down" />
+                                    </span>
+                                </span>
+                            </button>
+
+                            <div
+                                className={`dropdown-menu dropdown-menu--sm p-0 border-0 box--shadow1 dropdown-menu-right ${profileOpen ? 'show' : ''}`}
+                            >
+                                <Link
+                                    href="/user/dashboard"
+                                    className="dropdown-menu__item d-flex align-items-center px-3 py-2"
+                                >
+                                    <i className="dropdown-menu__icon las la-user-circle" />
+                                    <span className="dropdown-menu__caption">User Panel</span>
                                 </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/users" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-users mr-2" />
-                                        <span>Manage Users</span>
-                                    </div>
+                                <Link
+                                    href="/admin/setting"
+                                    className="dropdown-menu__item d-flex align-items-center px-3 py-2"
+                                >
+                                    <i className="dropdown-menu__icon las la-cog" />
+                                    <span className="dropdown-menu__caption">Settings</span>
                                 </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/plans" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-layer-group mr-2" />
-                                        <span>Manage Plans</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/deposits" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-arrow-down mr-2" />
-                                        <span>Deposits</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/withdrawals" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-arrow-up mr-2" />
-                                        <span>Withdrawals</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/tickets" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-headset mr-2" />
-                                        <span>Support Tickets</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/setting" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-cog mr-2" />
-                                        <span>General Settings</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/holiday-setting" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-calendar-alt mr-2" />
-                                        <span>Holidays &amp; Off-Day</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/report/transactions" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-chart-line mr-2" />
-                                        <span>Reports</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/promotional-tool" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-bullhorn mr-2" />
-                                        <span>Promotional Tools</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/admin/subscribers" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-envelope mr-2" />
-                                        <span>Subscribers</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu px-3 mt-3">
                                 <Form action="/logout" method="post">
                                     {({ processing }) => (
                                         <button
                                             type="submit"
                                             disabled={processing}
-                                            className="btn btn-danger btn-block text-white"
+                                            className="dropdown-menu__item d-flex align-items-center px-3 py-2 w-100 bg-transparent border-0 text-left"
                                         >
-                                            <i className="fas fa-sign-out-alt mr-2" />
-                                            Sign Out
+                                            <i className="dropdown-menu__icon las la-sign-out-alt" />
+                                            <span className="dropdown-menu__caption">Logout</span>
                                         </button>
                                     )}
                                 </Form>
-                            </li>
-                        </ul>
-                    </nav>
+                            </div>
+                        </li>
+                    </ul>
                 </div>
+            </nav>
 
-                <div id="content" className="main-content">
-                    <div className="layout-px-spacing">
-                        {typeof status === 'string' && status.length > 0 && (
-                            <div className="alert alert-success mt-3">{status}</div>
-                        )}
-                        <div className="pt-3">{children}</div>
-                    </div>
+            <div className="body-wrapper">
+                <div className="bodywrapper__inner">
+                    {title && (
+                        <div className="row align-items-center mb-30 justify-content-between">
+                            <div className="col-lg-6 col-sm-6">
+                                <h6 className="page-title">{title}</h6>
+                            </div>
+                            <div className="col-lg-6 col-sm-6 text-sm-right mt-sm-0 mt-3">
+                                {actions}
+                            </div>
+                        </div>
+                    )}
+
+                    {typeof status === 'string' && status.length > 0 && (
+                        <div className="alert alert-success mb-3">{status}</div>
+                    )}
+
+                    {children}
                 </div>
             </div>
-        </>
+        </div>
     );
 }

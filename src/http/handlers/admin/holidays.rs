@@ -31,8 +31,7 @@ pub async fn index(_admin: Authenticated<User>) -> laravel::Result<Page> {
         .and_then(|s| s.off_day)
         .unwrap_or_else(|| "{}".to_string());
 
-    let off_days: HashMap<String, String> =
-        serde_json::from_str(&off_day_raw).unwrap_or_default();
+    let off_days: HashMap<String, String> = serde_json::from_str(&off_day_raw).unwrap_or_default();
 
     Ok(inertia::render(
         "admin/Holidays",
@@ -43,10 +42,7 @@ pub async fn index(_admin: Authenticated<User>) -> laravel::Result<Page> {
     ))
 }
 
-pub async fn store(
-    _admin: Authenticated<User>,
-    Valid(form): Valid<HolidayInput>,
-) -> laravel::Result<Redirect> {
+pub async fn store(_admin: Authenticated<User>, Valid(form): Valid<HolidayInput>) -> laravel::Result<Redirect> {
     let Ok(parsed_date) = form.date.trim().parse::<Date>() else {
         invalid!(date => "Please enter a valid date (YYYY-MM-DD).");
     };
@@ -65,10 +61,7 @@ pub async fn destroy(_admin: Authenticated<User>, holiday: Holiday) -> laravel::
     Ok(redirect!(index).with("status", "Holiday removed."))
 }
 
-pub async fn update_offday(
-    _admin: Authenticated<User>,
-    Valid(form): Valid<OffDayInput>,
-) -> laravel::Result<Redirect> {
+pub async fn update_offday(_admin: Authenticated<User>, Valid(form): Valid<OffDayInput>) -> laravel::Result<Redirect> {
     let valid_days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
     let mut map = HashMap::new();
     for d in form.days {

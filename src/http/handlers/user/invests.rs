@@ -11,8 +11,5 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
         .get()
         .await?;
 
-    Ok(inertia::render(
-        "user/InterestLog",
-        props! { invests => invests },
-    ))
+    Ok(inertia::render("user/InterestLog", props! { invests => invests }))
 }

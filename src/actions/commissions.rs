@@ -5,11 +5,7 @@ use laravel::numeric::Decimal;
 use crate::actions::trx::generate_trx;
 use crate::models::{CommissionLog, GeneralSetting, Referral, Transaction, User};
 
-pub async fn distribute_commission(
-    from_user_id: u64,
-    amount: &Decimal,
-    commission_type: &str,
-) -> laravel::Result<()> {
+pub async fn distribute_commission(from_user_id: u64, amount: &Decimal, commission_type: &str) -> laravel::Result<()> {
     let levels = Referral::query()
         .filter(Referral::commission_type.eq(commission_type) & Referral::status.eq(true))
         .order_by(Referral::level.asc())

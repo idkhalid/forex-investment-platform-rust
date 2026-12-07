@@ -9,43 +9,58 @@ interface SubscriberItem {
 
 export default function AdminSubscribers({ subscribers }: { subscribers: SubscriberItem[] }) {
     return (
-        <AdminLayout>
+        <AdminLayout title="Manage Subscribers">
             <Head title="Subscribers" />
-            <div className="cork-card p-4">
-                <h5 className="text-white mb-3">Newsletter Subscribers</h5>
-                <table className="table table-dark table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th>Email</th>
-                            <th>Subscribed At</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {subscribers.map((s) => (
-                            <tr key={s.id}>
-                                <td>{s.email}</td>
-                                <td className="small">{s.created_at}</td>
-                                <td>
-                                    <Form
-                                        action={`/admin/subscribers/${s.id}/remove`}
-                                        method="post"
-                                    >
-                                        {({ processing }) => (
-                                            <button
-                                                type="submit"
-                                                disabled={processing}
-                                                className="btn btn-sm btn-danger"
-                                            >
-                                                Remove
-                                            </button>
+            <div className="row">
+                <div className="col-lg-12">
+                    <div className="card b-radius--10">
+                        <div className="card-body p-0">
+                            <div className="table-responsive--sm table-responsive">
+                                <table className="table table--light style--two">
+                                    <thead>
+                                        <tr>
+                                            <th>Email</th>
+                                            <th>Joined</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {subscribers.length === 0 ? (
+                                            <tr>
+                                                <td className="text-muted text-center" colSpan={3}>
+                                                    No subscribers found
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            subscribers.map((s) => (
+                                                <tr key={s.id}>
+                                                    <td data-label="Email">{s.email}</td>
+                                                    <td data-label="Joined">{s.created_at}</td>
+                                                    <td data-label="Action">
+                                                        <Form
+                                                            action={`/admin/subscribers/${s.id}/remove`}
+                                                            method="post"
+                                                        >
+                                                            {({ processing }) => (
+                                                                <button
+                                                                    type="submit"
+                                                                    disabled={processing}
+                                                                    className="icon-btn btn--danger"
+                                                                >
+                                                                    <i className="las la-trash" />
+                                                                </button>
+                                                            )}
+                                                        </Form>
+                                                    </td>
+                                                </tr>
+                                            ))
                                         )}
-                                    </Form>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </AdminLayout>
     );

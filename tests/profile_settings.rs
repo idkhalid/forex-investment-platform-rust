@@ -37,10 +37,7 @@ async fn user_can_update_profile_and_password(app: Application) -> laravel::Resu
         .assert_redirect_to("/user/change-password");
 
     app.post("/login")
-        .form([
-            ("email", "profile@example.com"),
-            ("password", "NewPassword123!"),
-        ])
+        .form([("email", "profile@example.com"), ("password", "NewPassword123!")])
         .await
         .assert_redirect_to("/user/dashboard")
         .assert_authenticated();

@@ -1,9 +1,11 @@
+use std::collections::HashMap;
+
 use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
 use crate::actions::finance::{approve_deposit, reject_deposit};
-use crate::models::{Deposit, User};
+use crate::models::{Deposit, Gateway, User};
 
 #[laravel::input]
 #[validate(anyone)]
@@ -13,16 +15,23 @@ pub struct RejectFeedbackInput {
 }
 
 pub async fn index(_admin: Authenticated<User>) -> laravel::Result<Page> {
+    let gateways = Gateway::query().get().await?;
+    let gateway_names: HashMap<i32, String> = gateways.into_iter().map(|g| (g.code, g.name)).collect();
+
     let deposits = Deposit::query()
+        .filter(Deposit::status.ne(0_i8))
         .with(Deposit::user)
         .latest(Deposit::id)
-        .limit(50)
+        .limit(100)
         .get()
         .await?;
 
     Ok(inertia::render(
         "admin/Deposits",
-        props! { deposits => deposits },
+        props! {
+            deposits => deposits,
+            gatewayNames => gateway_names,
+        },
     ))
 }
 

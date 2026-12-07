@@ -1,104 +1,230 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import UserBreadcrumb from '../../components/UserBreadcrumb';
 import UserLayout from '../../layouts/UserLayout';
+import type { SharedProps } from '../../types';
 
-interface GatewayCurrencyItem {
+interface GatewayCard {
     id: number;
-    name: string | null;
+    name: string;
     currency: string;
+    symbol: string;
+    method_code: number;
     min_amount: string;
     max_amount: string;
     percent_charge: string;
     fixed_charge: string;
+    rate: string;
+    image: string | null;
 }
 
-export default function Deposit({ gateways }: { gateways: GatewayCurrencyItem[] }) {
-    const [selectedId, setSelectedId] = useState<number>(gateways[0]?.id ?? 0);
-    const selected = gateways.find((g) => g.id === selectedId) ?? gateways[0];
+interface DepositProps {
+    gateways: GatewayCard[];
+    checkoutAmount: string | null;
+    pageTitle: string;
+}
+
+export default function Deposit({ gateways, checkoutAmount, pageTitle }: DepositProps) {
+    const { general } = usePage<SharedProps>().props;
+    const curText = general?.cur_text ?? 'IDR';
+    const [selectedGateway, setSelectedGateway] = useState<GatewayCard | null>(null);
+    const [amount, setAmount] = useState(checkoutAmount ?? '');
+
+    const openModal = (gw: GatewayCard) => {
+        setSelectedGateway(gw);
+        setAmount(checkoutAmount ?? '');
+    };
+
+    const cardBoxStyle = {
+        background: '#1f1f1f',
+        borderRadius: '5px',
+        boxShadow: '0 0 10px rgba(255,255,255, 0.1)',
+    };
 
     return (
         <UserLayout>
-            <Head title="Deposit" />
-            <div className="d-flex justify-content-between align-items-center mb-3 mt-2">
-                <h4 className="text-white mb-0">Deposit Funds</h4>
-                <Link href="/user/deposit/history" className="btn btn-outline-warning btn-sm">
-                    Deposit History
-                </Link>
+            <Head title={pageTitle} />
+            <div className="row layout-top-spacing px-3">
+                <UserBreadcrumb title={pageTitle} />
             </div>
-            <div className="row">
-                <div className="col-lg-4 mb-3">
-                    {gateways.map((gw) => (
-                        <button
-                            key={gw.id}
-                            type="button"
-                            onClick={() => setSelectedId(gw.id)}
-                            className={`cork-card p-3 mb-2 w-100 text-left ${
-                                gw.id === selected?.id ? 'border border-warning' : ''
-                            }`}
+
+            <div className="row layout-top-spacing">
+                {gateways.map((data) => {
+                    const imgUrl =
+                        data.image && data.image.trim().length > 0
+                            ? `/assets/images/gateway/${data.image}`
+                            : '/assets/images/default.png';
+
+                    return (
+                        <div
+                            key={data.id}
+                            className="col-xl-4 col-lg-6 col-md-6 col-sm-12 col-12 layout-spacing"
                         >
-                            <div className="text-white font-weight-bold">
-                                {gw.name ?? gw.currency}
+                            <div
+                                className="widget widget-account-invoice-three"
+                                style={cardBoxStyle}
+                            >
+                                <div className="widget-heading">
+                                    <div className="wallet-usr-info">
+                                        <img
+                                            src={imgUrl}
+                                            alt={data.name}
+                                            className="rounded-circle"
+                                            style={{
+                                                width: '30%',
+                                                display: 'block',
+                                                margin: 'auto',
+                                                objectFit: 'cover',
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="wallet-balance">
+                                        <p className="d-block mx-auto text-center">{data.name}</p>
+                                    </div>
+                                </div>
+
+                                <div className="widget-amount">
+                                    <div
+                                        className="w-a-info funds-received"
+                                        style={cardBoxStyle}
+                                    >
+                                        <span className="d-block mx-auto text-center">Limit</span>
+                                        <p style={{ fontSize: '13px' }}>
+                                            {Number(data.min_amount)} - {Number(data.max_amount)}{' '}
+                                            {curText}
+                                        </p>
+                                    </div>
+
+                                    <div className="w-a-info funds-spent" style={cardBoxStyle}>
+                                        <span className="d-block mx-auto text-center">Charge</span>
+                                        <p style={{ fontSize: '13px' }}>
+                                            {Number(data.fixed_charge)} {curText} +{' '}
+                                            {Number(data.percent_charge)}%
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="widget-content">
+                                    <div className="invoice-list">
+                                        <div className="inv-action">
+                                            <button
+                                                type="button"
+                                                onClick={() => openModal(data)}
+                                                className="btn btn-primary deposit"
+                                                style={{
+                                                    width: '150px',
+                                                    padding: '10px',
+                                                    marginTop: '20px',
+                                                }}
+                                            >
+                                                {checkoutAmount ? 'Pay Now' : 'Deposit'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="small text-muted">
-                                Limit: {gw.min_amount} - {gw.max_amount} {gw.currency}
+                        </div>
+                    );
+                })}
+            </div>
+
+            {selectedGateway && (
+                <div
+                    className="modal fade show d-block"
+                    tabIndex={-1}
+                    role="dialog"
+                    style={{ background: 'rgba(0,0,0,0.75)' }}
+                >
+                    <div className="modal-dialog" role="document">
+                        <div className="modal-content">
+                            <div className="modal-header">
+                                <h5 className="modal-title method-name">
+                                    Payment By {selectedGateway.name}
+                                </h5>
+                                <button
+                                    type="button"
+                                    className="close"
+                                    onClick={() => setSelectedGateway(null)}
+                                >
+                                    <span>&times;</span>
+                                </button>
                             </div>
-                        </button>
-                    ))}
-                </div>
-                <div className="col-lg-8">
-                    <div className="cork-card p-4">
-                        {selected ? (
-                            <Form action="/user/deposit" method="post">
+                            <Form action="/user/deposit/insert" method="post">
                                 {({ errors, processing }) => (
                                     <>
-                                        <input
-                                            type="hidden"
-                                            name="gateway_currency_id"
-                                            value={selected.id}
-                                        />
-                                        <div className="form-group">
-                                            <label className="text-light">
-                                                Amount ({selected.currency})
-                                            </label>
-                                            <input
-                                                name="amount"
-                                                type="text"
-                                                defaultValue={selected.min_amount}
-                                                className="form-control"
-                                                required
-                                            />
-                                            {errors.amount && (
-                                                <p className="text-danger small mt-1">
-                                                    {errors.amount}
-                                                </p>
+                                        <div className="modal-body">
+                                            {Object.keys(errors).length > 0 && (
+                                                <div className="alert alert-danger">
+                                                    {Object.values(errors)[0]}
+                                                </div>
                                             )}
+                                            <div className="row">
+                                                <div className="col-md-12">
+                                                    <input
+                                                        type="hidden"
+                                                        name="currency"
+                                                        value={selectedGateway.currency}
+                                                    />
+                                                    <input
+                                                        type="hidden"
+                                                        name="method_code"
+                                                        value={selectedGateway.method_code}
+                                                    />
+                                                    <div className="form-group">
+                                                        <label>Enter Amount:</label>
+                                                        <div className="input-group">
+                                                            <input
+                                                                id="amount"
+                                                                type="text"
+                                                                className="form-control"
+                                                                name="amount"
+                                                                placeholder="0.00"
+                                                                value={amount}
+                                                                readOnly={Boolean(checkoutAmount)}
+                                                                onChange={(e) =>
+                                                                    setAmount(
+                                                                        e.target.value.replace(
+                                                                            /[^\d.]/g,
+                                                                            '',
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                required
+                                                                autoComplete="off"
+                                                            />
+                                                            <div className="input-group-prepend">
+                                                                <span className="input-group-text currency-addon">
+                                                                    {curText}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div className="form-group">
-                                            <label className="text-light">
-                                                Payment Proof / Reference
-                                            </label>
-                                            <textarea
-                                                name="detail"
-                                                rows={3}
-                                                className="form-control"
-                                            />
+                                        <div className="modal-footer">
+                                            <button
+                                                type="button"
+                                                className="btn btn-secondary"
+                                                onClick={() => setSelectedGateway(null)}
+                                            >
+                                                Close
+                                            </button>
+                                            <button
+                                                type="submit"
+                                                disabled={processing}
+                                                className="btn btn-primary"
+                                            >
+                                                {processing ? 'Processing...' : 'Next'}
+                                            </button>
                                         </div>
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="btn btn-warning btn-block font-weight-bold"
-                                        >
-                                            {processing ? 'Submitting...' : 'Submit Deposit'}
-                                        </button>
                                     </>
                                 )}
                             </Form>
-                        ) : (
-                            <p className="text-muted mb-0">No gateways available.</p>
-                        )}
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
         </UserLayout>
     );
 }

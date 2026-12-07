@@ -24,101 +24,123 @@ export default function AdminHolidays({
     offDays: Record<string, string>;
 }) {
     return (
-        <AdminLayout>
+        <AdminLayout title="Holiday & Off-Day Settings">
             <Head title="Holiday & Off-Day Settings" />
             <div className="row">
                 <div className="col-lg-6 mb-4">
-                    <div className="cork-card p-4">
-                        <h5 className="text-white mb-3">Weekly Off-Days (Skip Cron Interest)</h5>
-                        <Form action="/admin/offday-setting" method="post">
-                            {({ processing }) => (
-                                <>
-                                    <div className="row mb-3">
-                                        {weekDays.map((d) => (
-                                            <div key={d.key} className="col-6 mb-2">
-                                                <label className="text-light d-flex align-items-center">
-                                                    <input
-                                                        type="checkbox"
-                                                        name="days[]"
-                                                        value={d.key}
-                                                        defaultChecked={Boolean(offDays[d.key])}
-                                                        className="mr-2"
-                                                    />
-                                                    {d.label}
-                                                </label>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="btn btn-warning font-weight-bold"
-                                    >
-                                        Save Off-Days
-                                    </button>
-                                </>
-                            )}
-                        </Form>
+                    <div className="card b-radius--10">
+                        <div className="card-header">
+                            <h5 className="card-title mb-0">Weekly Off-Days</h5>
+                        </div>
+                        <div className="card-body">
+                            <Form action="/admin/offday-setting" method="post">
+                                {({ processing }) => (
+                                    <>
+                                        <div className="row mb-3">
+                                            {weekDays.map((d) => (
+                                                <div key={d.key} className="col-6 mb-2">
+                                                    <label className="font-weight-bold d-flex align-items-center">
+                                                        <input
+                                                            type="checkbox"
+                                                            name="days[]"
+                                                            value={d.key}
+                                                            defaultChecked={Boolean(offDays[d.key])}
+                                                            className="mr-2"
+                                                        />
+                                                        {d.label}
+                                                    </label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="btn btn--primary btn-block"
+                                        >
+                                            Save Off-Days
+                                        </button>
+                                    </>
+                                )}
+                            </Form>
+                        </div>
                     </div>
                 </div>
 
                 <div className="col-lg-6 mb-4">
-                    <div className="cork-card p-4">
-                        <h5 className="text-white mb-3">Specific Holiday Dates</h5>
-                        <Form action="/admin/holiday-setting" method="post" className="mb-4">
-                            {({ errors, processing }) => (
-                                <div className="d-flex">
-                                    <input
-                                        type="date"
-                                        name="date"
-                                        className="form-control mr-2"
-                                        required
-                                    />
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="btn btn-warning font-weight-bold"
-                                    >
-                                        Add
-                                    </button>
-                                    {errors.date && (
-                                        <p className="text-danger small ml-2">{errors.date}</p>
-                                    )}
-                                </div>
-                            )}
-                        </Form>
+                    <div className="card b-radius--10">
+                        <div className="card-header">
+                            <h5 className="card-title mb-0">Holiday Dates</h5>
+                        </div>
+                        <div className="card-body">
+                            <Form action="/admin/holiday-setting" method="post" className="mb-4">
+                                {({ errors, processing }) => (
+                                    <div>
+                                        <div className="input-group">
+                                            <input
+                                                type="date"
+                                                name="date"
+                                                className="form-control"
+                                                required
+                                            />
+                                            <div className="input-group-append">
+                                                <button
+                                                    type="submit"
+                                                    disabled={processing}
+                                                    className="btn btn--primary"
+                                                >
+                                                    Add Holiday
+                                                </button>
+                                            </div>
+                                        </div>
+                                        {errors.date && (
+                                            <small className="text-danger">{errors.date}</small>
+                                        )}
+                                    </div>
+                                )}
+                            </Form>
 
-                        <table className="table table-dark table-striped mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {holidays.map((h) => (
-                                    <tr key={h.id}>
-                                        <td>{h.date}</td>
-                                        <td>
-                                            <Form
-                                                action={`/admin/holiday-remove/${h.id}`}
-                                                method="post"
-                                            >
-                                                {({ processing }) => (
-                                                    <button
-                                                        type="submit"
-                                                        disabled={processing}
-                                                        className="btn btn-sm btn-danger"
-                                                    >
-                                                        Remove
-                                                    </button>
-                                                )}
-                                            </Form>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                            <div className="table-responsive">
+                                <table className="table table--light style--two">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {holidays.length === 0 ? (
+                                            <tr>
+                                                <td className="text-muted text-center" colSpan={2}>
+                                                    No holidays configured
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            holidays.map((h) => (
+                                                <tr key={h.id}>
+                                                    <td data-label="Date">{h.date}</td>
+                                                    <td data-label="Action">
+                                                        <Form
+                                                            action={`/admin/holiday-remove/${h.id}`}
+                                                            method="post"
+                                                        >
+                                                            {({ processing }) => (
+                                                                <button
+                                                                    type="submit"
+                                                                    disabled={processing}
+                                                                    className="icon-btn btn--danger"
+                                                                >
+                                                                    <i className="las la-trash" />
+                                                                </button>
+                                                            )}
+                                                        </Form>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -57,9 +57,7 @@ async fn trade_fails_when_demo_balance_is_insufficient(_app: Application) -> lar
 }
 
 #[laravel::test]
-async fn expired_trades_settle_fairly_and_credit_winning_payout(
-    _app: Application,
-) -> laravel::Result<()> {
+async fn expired_trades_settle_fairly_and_credit_winning_payout(_app: Application) -> laravel::Result<()> {
     let winner = create!(User::factory() {
         balance_demo: "800.00".parse::<Decimal>()?,
     })

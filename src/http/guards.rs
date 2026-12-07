@@ -17,10 +17,7 @@ impl RequestGuard for ApiTokens {
         };
 
         let hash = hex::encode(Sha256::digest(token.as_bytes()));
-        User::query()
-            .filter(User::api_token.eq(hash))
-            .first()
-            .await
+        User::query().filter(User::api_token.eq(hash)).first().await
     }
 }
 

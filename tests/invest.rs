@@ -7,9 +7,7 @@ use app::actions::invest::process_interest_returns;
 use app::models::{GeneralSetting, Holiday, Invest, Plan, Referral, Transaction, User};
 
 #[laravel::test]
-async fn user_can_purchase_plan_and_trigger_invest_commission(
-    app: Application,
-) -> laravel::Result<()> {
+async fn user_can_purchase_plan_and_trigger_invest_commission(app: Application) -> laravel::Result<()> {
     create!(GeneralSetting {
         cur_text: Some("IDR".to_string()),
         invest_commission: true,
@@ -55,16 +53,10 @@ async fn user_can_purchase_plan_and_trigger_invest_commission(
         .assert_redirect_to("/user/interest/log");
 
     let updated_investor = User::find_or_fail(investor.id).await?;
-    assert_eq!(
-        updated_investor.deposit_wallet,
-        "500.00".parse::<Decimal>()?
-    );
+    assert_eq!(updated_investor.deposit_wallet, "500.00".parse::<Decimal>()?);
 
     let updated_upline = User::find_or_fail(upline.id).await?;
-    assert_eq!(
-        updated_upline.interest_wallet,
-        "50.00".parse::<Decimal>()?
-    );
+    assert_eq!(updated_upline.interest_wallet, "50.00".parse::<Decimal>()?);
 
     let invest = Invest::query()
         .filter(Invest::user_id.eq(investor.id))
@@ -78,9 +70,7 @@ async fn user_can_purchase_plan_and_trigger_invest_commission(
 }
 
 #[laravel::test]
-async fn user_cannot_purchase_plan_with_insufficient_balance(
-    app: Application,
-) -> laravel::Result<()> {
+async fn user_cannot_purchase_plan_with_insufficient_balance(app: Application) -> laravel::Result<()> {
     let user = create!(User::factory() {
         deposit_wallet: "50.00".parse::<Decimal>()?,
     })
@@ -102,19 +92,14 @@ async fn user_cannot_purchase_plan_with_insufficient_balance(
         .await
         .assert_redirect();
 
-    let count = Invest::query()
-        .filter(Invest::user_id.eq(user.id))
-        .count()
-        .await?;
+    let count = Invest::query().filter(Invest::user_id.eq(user.id)).count().await?;
     assert_eq!(count, 0);
 
     Ok(())
 }
 
 #[laravel::test]
-async fn interest_payout_credits_wallet_and_returns_capital_on_completion(
-    _app: Application,
-) -> laravel::Result<()> {
+async fn interest_payout_credits_wallet_and_returns_capital_on_completion(_app: Application) -> laravel::Result<()> {
     create!(GeneralSetting {
         cur_text: Some("IDR".to_string()),
         invest_return_commission: true,
@@ -156,16 +141,10 @@ async fn interest_payout_credits_wallet_and_returns_capital_on_completion(
     assert_eq!(processed, 1);
 
     let updated_investor = User::find_or_fail(investor.id).await?;
-    assert_eq!(
-        updated_investor.interest_wallet,
-        "525.00".parse::<Decimal>()?
-    );
+    assert_eq!(updated_investor.interest_wallet, "525.00".parse::<Decimal>()?);
 
     let updated_upline = User::find_or_fail(upline.id).await?;
-    assert_eq!(
-        updated_upline.interest_wallet,
-        "2.50".parse::<Decimal>()?
-    );
+    assert_eq!(updated_upline.interest_wallet, "2.50".parse::<Decimal>()?);
 
     let updated_invest = Invest::find_or_fail(invest.id).await?;
     assert!(!updated_invest.status);

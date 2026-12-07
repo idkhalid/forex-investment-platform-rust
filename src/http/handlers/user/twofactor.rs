@@ -31,10 +31,7 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
         .and_then(|s| s.sitename)
         .unwrap_or_else(|| "AutoTrading".to_string());
 
-    let secret = user
-        .tsc
-        .clone()
-        .unwrap_or_else(totp::generate_secret);
+    let secret = user.tsc.clone().unwrap_or_else(totp::generate_secret);
     let otpauth = totp::otpauth_url(&sitename, &user.username, &secret);
     let qr_url = totp::qr_chart_url(&otpauth);
 

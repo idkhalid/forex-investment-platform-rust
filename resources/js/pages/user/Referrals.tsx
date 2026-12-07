@@ -1,85 +1,78 @@
 import { Head } from '@inertiajs/react';
+import UserBreadcrumb from '../../components/UserBreadcrumb';
 import UserLayout from '../../layouts/UserLayout';
 
 interface ReferredUser {
     id: number;
+    firstname: string | null;
+    lastname: string | null;
     username: string;
-    email: string;
+    created_at: string;
 }
 
-interface CommissionItem {
-    id: number;
-    level: number;
-    commission_amount: string;
-    percent: string;
-    title: string | null;
-}
-
-export default function Referrals({
-    referralCode,
-    referredUsers,
-    commissions,
-}: {
+interface ReferralsProps {
     referralCode: string;
     referredUsers: ReferredUser[];
-    commissions: CommissionItem[];
-}) {
+}
+
+export default function Referrals({ referredUsers }: ReferralsProps) {
     return (
         <UserLayout>
-            <Head title="Referrals" />
-            <div className="cork-card p-4 mt-2 mb-4">
-                <h5 className="text-white mb-2">Your Referral Link</h5>
-                <input
-                    type="text"
-                    readOnly
-                    value={`/register/${referralCode}`}
-                    className="form-control"
-                />
-            </div>
+            <Head title="My referred Users" />
+            <div className="row layout-top-spacing" id="cancel-row">
+                <UserBreadcrumb title="My referred Users" />
 
-            <div className="row">
-                <div className="col-lg-6 mb-3">
-                    <div className="cork-card p-4">
-                        <h5 className="text-white mb-3">Referred Users</h5>
-                        {referredUsers.length === 0 ? (
-                            <p className="text-muted mb-0">No referred users yet.</p>
-                        ) : (
-                            <ul className="list-group list-group-flush">
-                                {referredUsers.map((u) => (
-                                    <li
-                                        key={u.id}
-                                        className="list-group-item bg-transparent text-light d-flex justify-content-between px-0"
-                                    >
-                                        <span>@{u.username}</span>
-                                        <span className="text-muted small">{u.email}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-                </div>
-                <div className="col-lg-6 mb-3">
-                    <div className="cork-card p-4">
-                        <h5 className="text-white mb-3">Commission Logs</h5>
-                        {commissions.length === 0 ? (
-                            <p className="text-muted mb-0">No commissions yet.</p>
-                        ) : (
-                            <ul className="list-group list-group-flush">
-                                {commissions.map((c) => (
-                                    <li
-                                        key={c.id}
-                                        className="list-group-item bg-transparent text-light d-flex justify-content-between px-0"
-                                    >
-                                        <span>
-                                            Level {c.level} ({c.percent}%)
-                                        </span>
-                                        <span className="text-success font-weight-bold">
-                                            +{c.commission_amount}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                <div className="col-xl-12 col-lg-12 col-sm-12 layout-spacing">
+                    <div
+                        className="widget-content widget-content-area br-6"
+                        style={{
+                            background: '#1f1f1f',
+                            borderRadius: '5px',
+                            boxShadow: '0 0 10px rgba(255,255,255, 0.1)',
+                        }}
+                    >
+                        <div className="table-responsive">
+                            <table
+                                id="zero-config"
+                                className="table dt-table-hover text-white"
+                                style={{ width: '100%' }}
+                            >
+                                <thead>
+                                    <tr>
+                                        <th>SL</th>
+                                        <th>Fullname</th>
+                                        <th>Joined At</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="list">
+                                    {referredUsers.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={3} className="text-center text-muted">
+                                                No result found
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        referredUsers.map((u, idx) => {
+                                            const full = [u.firstname, u.lastname]
+                                                .filter(Boolean)
+                                                .join(' ')
+                                                .trim();
+                                            return (
+                                                <tr key={u.id}>
+                                                    <td>{idx + 1}</td>
+                                                    <td>{full || u.username}</td>
+                                                    <td>
+                                                        {new Date(
+                                                            u.created_at,
+                                                        ).toLocaleDateString()}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>

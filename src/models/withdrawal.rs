@@ -7,7 +7,7 @@ use crate::models::{User, WithdrawMethod};
 #[model]
 pub struct Withdrawal {
     pub id: u64,
-    pub method_id: u64,
+    pub method_id: Option<u64>,
     pub user_id: u64,
     pub amount: Decimal,
     pub currency: String,
@@ -30,5 +30,5 @@ pub struct Withdrawal {
     #[belongs_to]
     pub user: BelongsTo<User>,
     #[belongs_to]
-    pub method: BelongsTo<WithdrawMethod>,
+    pub method: BelongsTo<Option<WithdrawMethod>>,
 }
