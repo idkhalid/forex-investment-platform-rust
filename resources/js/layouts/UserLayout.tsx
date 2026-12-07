@@ -16,6 +16,7 @@ const navItems = [
     { href: '/user/interest/log', label: 'Interest Log' },
     { href: '/user/transactions/deposit-wallet', label: 'Transactions' },
     { href: '/user/referral/users', label: 'Referrals' },
+    { href: '/ticket', label: 'Support' },
 ];
 
 export default function UserLayout({ children }: UserLayoutProps) {

@@ -26,6 +26,13 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", auth::sessions::destroy);
 
+        route.prefix("/ticket").group(|route| {
+            route.get("/", user::tickets::index);
+            route.post("/create", user::tickets::store);
+            route.get("/view/{support_ticket}", user::tickets::show);
+            route.post("/reply/{support_ticket}", user::tickets::reply);
+        });
+
         route.prefix("/user").group(|route| {
             route.get("/dashboard", user::dashboard::show);
             route.get("/plan", user::plans::index);
@@ -63,13 +70,32 @@ pub fn routes(route: &mut Router) {
             .group(|route| {
                 route.get("/dashboard", admin::dashboard::show);
 
+                route.get("/users", admin::users::index);
+                route.post("/users/{user}/toggle-status", admin::users::toggle_status);
+                route.post("/users/{user}/balance", admin::users::adjust_balance);
+
+                route.get("/plans", admin::plans::index);
+                route.post("/plans", admin::plans::store);
+                route.post("/plans/{plan}/toggle-status", admin::plans::toggle_status);
+
                 route.get("/deposits", admin::deposits::index);
                 route.post("/deposits/{deposit}/approve", admin::deposits::approve);
                 route.post("/deposits/{deposit}/reject", admin::deposits::reject);
 
                 route.get("/withdrawals", admin::withdrawals::index);
-                route.post("/withdrawals/{withdrawal}/approve", admin::withdrawals::approve);
-                route.post("/withdrawals/{withdrawal}/reject", admin::withdrawals::reject);
+                route.post(
+                    "/withdrawals/{withdrawal}/approve",
+                    admin::withdrawals::approve,
+                );
+                route.post(
+                    "/withdrawals/{withdrawal}/reject",
+                    admin::withdrawals::reject,
+                );
+
+                route.get("/tickets", admin::tickets::index);
+                route.get("/tickets/{support_ticket}", admin::tickets::show);
+                route.post("/tickets/{support_ticket}/reply", admin::tickets::reply);
+                route.post("/tickets/{support_ticket}/close", admin::tickets::close);
             });
     });
 

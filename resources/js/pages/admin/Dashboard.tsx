@@ -23,6 +23,18 @@ export default function AdminDashboard({ stats }: AdminDashboardProps) {
                                 AutoTrading Admin
                             </span>
                             <Link
+                                href="/admin/users"
+                                className="text-sm text-slate-300 hover:text-amber-400"
+                            >
+                                Users
+                            </Link>
+                            <Link
+                                href="/admin/plans"
+                                className="text-sm text-slate-300 hover:text-amber-400"
+                            >
+                                Plans
+                            </Link>
+                            <Link
                                 href="/admin/deposits"
                                 className="text-sm text-slate-300 hover:text-amber-400"
                             >
@@ -33,6 +45,12 @@ export default function AdminDashboard({ stats }: AdminDashboardProps) {
                                 className="text-sm text-slate-300 hover:text-amber-400"
                             >
                                 Withdrawals
+                            </Link>
+                            <Link
+                                href="/admin/tickets"
+                                className="text-sm text-slate-300 hover:text-amber-400"
+                            >
+                                Tickets
                             </Link>
                             <Link
                                 href="/user/dashboard"
