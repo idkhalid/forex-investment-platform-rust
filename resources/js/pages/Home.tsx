@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import type { SharedProps } from '../types';
@@ -536,6 +536,30 @@ export default function Home({ sitename, plans }: HomeProps) {
                                             </div>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+                            <div className="row d-flex justify-content-center my-4">
+                                <div className="col-lg-6">
+                                    <Form action="/subscribe" method="post" className="d-flex">
+                                        {({ processing }) => (
+                                            <>
+                                                <input
+                                                    type="email"
+                                                    name="email"
+                                                    placeholder="Subscribe to our newsletter..."
+                                                    required
+                                                    className="form-control mr-2"
+                                                />
+                                                <button
+                                                    type="submit"
+                                                    disabled={processing}
+                                                    className="btn btn-warning font-weight-bold"
+                                                >
+                                                    Subscribe
+                                                </button>
+                                            </>
+                                        )}
+                                    </Form>
                                 </div>
                             </div>
                             <div className="footer-bottom">

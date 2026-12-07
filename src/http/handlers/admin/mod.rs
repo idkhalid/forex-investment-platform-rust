@@ -1,8 +1,12 @@
 pub mod dashboard;
 pub mod deposits;
+pub mod holidays;
 pub mod plans;
+pub mod promotions;
+pub mod reports;
 pub mod sessions;
 pub mod settings;
+pub mod subscribers;
 pub mod tickets;
 pub mod users;
 pub mod withdrawals;

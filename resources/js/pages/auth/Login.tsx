@@ -76,6 +76,12 @@ export default function Login() {
                                 >
                                     Register
                                 </Link>
+                                <Link
+                                    href="/password/reset"
+                                    className="btn btn-primary w-100 d-block mx-auto"
+                                >
+                                    Forgot Password
+                                </Link>
 
                                 <h5 className="d-block mx-auto mt-4 mb-3 text-white">
                                     Login into your account

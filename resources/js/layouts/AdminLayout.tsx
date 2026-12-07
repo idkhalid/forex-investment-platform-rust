@@ -179,6 +179,38 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                     </div>
                                 </Link>
                             </li>
+                            <li className="menu">
+                                <Link href="/admin/holiday-setting" className="dropdown-toggle">
+                                    <div>
+                                        <i className="fas fa-calendar-alt mr-2" />
+                                        <span>Holidays &amp; Off-Day</span>
+                                    </div>
+                                </Link>
+                            </li>
+                            <li className="menu">
+                                <Link href="/admin/report/transactions" className="dropdown-toggle">
+                                    <div>
+                                        <i className="fas fa-chart-line mr-2" />
+                                        <span>Reports</span>
+                                    </div>
+                                </Link>
+                            </li>
+                            <li className="menu">
+                                <Link href="/admin/promotional-tool" className="dropdown-toggle">
+                                    <div>
+                                        <i className="fas fa-bullhorn mr-2" />
+                                        <span>Promotional Tools</span>
+                                    </div>
+                                </Link>
+                            </li>
+                            <li className="menu">
+                                <Link href="/admin/subscribers" className="dropdown-toggle">
+                                    <div>
+                                        <i className="fas fa-envelope mr-2" />
+                                        <span>Subscribers</span>
+                                    </div>
+                                </Link>
+                            </li>
                             <li className="menu px-3 mt-3">
                                 <Form action="/logout" method="post">
                                     {({ processing }) => (

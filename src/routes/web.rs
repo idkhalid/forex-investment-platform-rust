@@ -7,6 +7,7 @@ use crate::http::middleware::ensure_admin;
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
+    route.post("/subscribe", welcome::subscribe);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth::sessions::create);
@@ -18,6 +19,11 @@ pub fn routes(route: &mut Router) {
             auth::registrations::create_with_referral,
         );
         route.post("/register", auth::registrations::store);
+
+        route.get("/password/reset", auth::passwords::create);
+        route.post("/password/email", auth::passwords::store);
+        route.get("/password/reset/{token}", auth::passwords::edit);
+        route.post("/password/reset", auth::passwords::update_password);
 
         route.get("/admin/login", admin::sessions::create);
         route.post("/admin/login", admin::sessions::store);
@@ -83,6 +89,25 @@ pub fn routes(route: &mut Router) {
                 route.get("/dashboard", admin::dashboard::show);
                 route.get("/setting", admin::settings::edit);
                 route.post("/setting", admin::settings::update_setting);
+
+                route.get("/holiday-setting", admin::holidays::index);
+                route.post("/holiday-setting", admin::holidays::store);
+                route.post("/holiday-remove/{holiday}", admin::holidays::destroy);
+                route.post("/offday-setting", admin::holidays::update_offday);
+
+                route.get("/report/transactions", admin::reports::transactions);
+                route.get("/report/invests", admin::reports::invests);
+                route.get("/report/commissions", admin::reports::commissions);
+
+                route.get("/promotional-tool", admin::promotions::index);
+                route.post("/promotional-tool", admin::promotions::store);
+                route.post(
+                    "/promotional-tool/{promotion_tool}/remove",
+                    admin::promotions::destroy,
+                );
+
+                route.get("/subscribers", admin::subscribers::index);
+                route.post("/subscribers/{subscriber}/remove", admin::subscribers::destroy);
 
                 route.get("/users", admin::users::index);
                 route.post("/users/{user}/toggle-status", admin::users::toggle_status);
