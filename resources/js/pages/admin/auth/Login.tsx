@@ -1,74 +1,98 @@
 import { Form, Head } from '@inertiajs/react';
+import { useThemeStyles } from '../../../hooks/useThemeStyles';
+
+const authStyles = [
+    '/assets/templates/cork/bootstrap/css/bootstrap.min.css',
+    '/assets/templates/cork/css/plugins.css',
+    '/assets/templates/cork/css/authentication/form-2.css',
+];
+
+const authInlineCss = `
+body {
+    background: #1b1e24 !important;
+}
+.form-form .form-container .form-content {
+    background: #232529 !important;
+    border: 1px solid #3b3f5c !important;
+    border-radius: 12px;
+}
+.btn-primary {
+    background: #ff9901 !important;
+    border: none !important;
+    color: #000 !important;
+    font-weight: 700;
+}
+`;
 
 export default function AdminLogin() {
+    useThemeStyles(authStyles, 'form', authInlineCss);
+
     return (
         <>
             <Head title="Admin Sign In" />
-            <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-slate-100">
-                <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
-                    <div className="mb-6 text-center">
-                        <h1 className="text-2xl font-bold tracking-tight text-amber-400">
-                            Admin Portal
-                        </h1>
-                        <p className="mt-1 text-sm text-slate-400">
-                            Authorized administrators only
-                        </p>
+            <div className="form-container outer">
+                <div className="form-form">
+                    <div className="form-form-wrap">
+                        <div className="form-container">
+                            <div className="form-content">
+                                <img
+                                    src="/assets/images/logoIcon/logo.png"
+                                    alt="logo"
+                                    style={{ width: '180px' }}
+                                    className="mb-3"
+                                />
+                                <h4 className="text-white">Admin Panel</h4>
+                                <p className="text-muted mb-4">Authorized administrators only</p>
+
+                                <Form action="/admin/login" method="post" className="text-left">
+                                    {({ errors, processing }) => (
+                                        <div className="form">
+                                            <div className="field-wrapper input">
+                                                <label htmlFor="email">ADMIN EMAIL</label>
+                                                <input
+                                                    id="email"
+                                                    name="email"
+                                                    type="email"
+                                                    className="form-control"
+                                                    required
+                                                    autoFocus
+                                                />
+                                                {errors.email && (
+                                                    <p className="text-danger small mt-1">
+                                                        {errors.email}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="field-wrapper input">
+                                                <label htmlFor="password">PASSWORD</label>
+                                                <input
+                                                    id="password"
+                                                    name="password"
+                                                    type="password"
+                                                    className="form-control"
+                                                    required
+                                                />
+                                                {errors.password && (
+                                                    <p className="text-danger small mt-1">
+                                                        {errors.password}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <button
+                                                type="submit"
+                                                disabled={processing}
+                                                className="btn btn-primary w-100"
+                                            >
+                                                {processing ? 'Signing In...' : 'Sign In to Admin'}
+                                            </button>
+                                        </div>
+                                    )}
+                                </Form>
+                            </div>
+                        </div>
                     </div>
-
-                    <Form action="/admin/login" method="post" className="space-y-4">
-                        {({ errors, processing }) => (
-                            <>
-                                <div>
-                                    <label
-                                        htmlFor="email"
-                                        className="block text-sm font-medium text-slate-300"
-                                    >
-                                        Admin Email
-                                    </label>
-                                    <input
-                                        id="email"
-                                        name="email"
-                                        type="email"
-                                        required
-                                        autoFocus
-                                        className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                    />
-                                    {errors.email && (
-                                        <p className="mt-1 text-xs text-rose-400">{errors.email}</p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label
-                                        htmlFor="password"
-                                        className="block text-sm font-medium text-slate-300"
-                                    >
-                                        Password
-                                    </label>
-                                    <input
-                                        id="password"
-                                        name="password"
-                                        type="password"
-                                        required
-                                        className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                    />
-                                    {errors.password && (
-                                        <p className="mt-1 text-xs text-rose-400">
-                                            {errors.password}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="w-full rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-60"
-                                >
-                                    {processing ? 'Signing in...' : 'Sign In to Admin'}
-                                </button>
-                            </>
-                        )}
-                    </Form>
                 </div>
             </div>
         </>

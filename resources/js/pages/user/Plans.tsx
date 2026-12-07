@@ -27,155 +27,137 @@ export default function Plans({ plans }: PlansProps) {
     return (
         <UserLayout>
             <Head title="Investment Plans" />
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold">Investment Plans</h1>
-                <p className="mt-1 text-sm text-slate-400">
-                    Choose a plan and invest from your Deposit, Interest, or Demo wallet.
-                </p>
-            </div>
 
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="row layout-top-spacing">
+                <div className="col-12 mb-3">
+                    <h4 className="text-white">Investment Plans</h4>
+                </div>
+
                 {plans.map((plan) => {
                     const isFixed = Number(plan.fixed_amount) > 0;
                     return (
-                        <div
-                            key={plan.id}
-                            className={`flex flex-col justify-between rounded-2xl border p-6 ${
-                                plan.featured
-                                    ? 'border-amber-500/60 bg-slate-900 shadow-lg shadow-amber-500/10'
-                                    : 'border-slate-800 bg-slate-900'
-                            }`}
-                        >
-                            <div>
-                                <div className="flex items-center justify-between">
-                                    <h2 className="text-lg font-bold text-white">{plan.name}</h2>
-                                    {plan.featured && (
-                                        <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
-                                            Featured
-                                        </span>
-                                    )}
+                        <div key={plan.id} className="col-lg-4 col-md-6 mb-4">
+                            <div className="cork-card p-4 h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div className="d-flex justify-content-between align-items-center">
+                                        <h5 className="text-white mb-0">{plan.name}</h5>
+                                        {plan.featured && (
+                                            <span className="badge badge-warning">Featured</span>
+                                        )}
+                                    </div>
+                                    <h3 className="text-warning my-3">
+                                        {plan.interest}
+                                        {plan.interest_status ? '%' : ''}{' '}
+                                        <small className="text-muted">/ {plan.times}h</small>
+                                    </h3>
+                                    <ul className="list-unstyled text-light small">
+                                        <li className="mb-2">
+                                            Range:{' '}
+                                            {isFixed
+                                                ? `${plan.fixed_amount} (Fixed)`
+                                                : `${plan.minimum} - ${plan.maximum}`}
+                                        </li>
+                                        <li className="mb-2">
+                                            Duration:{' '}
+                                            {plan.lifetime_status
+                                                ? 'Lifetime'
+                                                : `${plan.repeat_time} Payouts`}
+                                        </li>
+                                        <li>
+                                            Capital Back: {plan.capital_back_status ? 'Yes' : 'No'}
+                                        </li>
+                                    </ul>
                                 </div>
-                                <p className="mt-4 text-3xl font-bold text-amber-400">
-                                    {plan.interest}
-                                    {plan.interest_status ? '%' : ''}
-                                    <span className="ml-1 text-sm font-normal text-slate-400">
-                                        / {plan.times}h
-                                    </span>
-                                </p>
-
-                                <ul className="mt-5 space-y-2 text-sm text-slate-300">
-                                    <li>
-                                        Range:{' '}
-                                        {isFixed
-                                            ? `${plan.fixed_amount} (Fixed)`
-                                            : `${plan.minimum} - ${plan.maximum}`}
-                                    </li>
-                                    <li>
-                                        Duration:{' '}
-                                        {plan.lifetime_status
-                                            ? 'Lifetime'
-                                            : `${plan.repeat_time} Payouts`}
-                                    </li>
-                                    <li>
-                                        Capital Back: {plan.capital_back_status ? 'Yes' : 'No'}
-                                    </li>
-                                </ul>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedPlan(plan)}
+                                    className="btn btn-warning btn-block mt-3 font-weight-bold"
+                                >
+                                    Invest Now
+                                </button>
                             </div>
-
-                            <button
-                                type="button"
-                                onClick={() => setSelectedPlan(plan)}
-                                className="mt-6 w-full rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
-                            >
-                                Invest Now
-                            </button>
                         </div>
                     );
                 })}
             </div>
 
             {selectedPlan && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-                    <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6">
-                        <div className="mb-4 flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-white">
-                                Invest in {selectedPlan.name}
-                            </h3>
-                            <button
-                                type="button"
-                                onClick={() => setSelectedPlan(null)}
-                                className="text-sm text-slate-400 hover:text-white"
+                <div
+                    className="modal d-block"
+                    style={{ background: 'rgba(0,0,0,0.75)' }}
+                    role="dialog"
+                >
+                    <div className="modal-dialog modal-dialog-centered">
+                        <div className="modal-content cork-card p-4">
+                            <div className="d-flex justify-content-between align-items-center mb-3">
+                                <h5 className="text-white mb-0">Invest in {selectedPlan.name}</h5>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedPlan(null)}
+                                    className="btn btn-sm btn-secondary"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                            <Form
+                                action="/user/plans"
+                                method="post"
+                                onSuccess={() => setSelectedPlan(null)}
                             >
-                                Close
-                            </button>
-                        </div>
-
-                        <Form
-                            action="/user/plans"
-                            method="post"
-                            className="space-y-4"
-                            onSuccess={() => setSelectedPlan(null)}
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <input type="hidden" name="plan_id" value={selectedPlan.id} />
-
-                                    <div>
-                                        <label
-                                            htmlFor="wallet_type"
-                                            className="block text-sm font-medium text-slate-300"
-                                        >
-                                            Select Wallet
-                                        </label>
-                                        <select
-                                            id="wallet_type"
-                                            name="wallet_type"
-                                            defaultValue="deposit_wallet"
-                                            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-                                        >
-                                            <option value="deposit_wallet">Deposit Wallet</option>
-                                            <option value="interest_wallet">Interest Wallet</option>
-                                            <option value="balance_demo">Demo Balance</option>
-                                        </select>
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="amount"
-                                            className="block text-sm font-medium text-slate-300"
-                                        >
-                                            Amount
-                                        </label>
+                                {({ errors, processing }) => (
+                                    <>
                                         <input
-                                            id="amount"
-                                            name="amount"
-                                            type="text"
-                                            defaultValue={
-                                                Number(selectedPlan.fixed_amount) > 0
-                                                    ? selectedPlan.fixed_amount
-                                                    : selectedPlan.minimum
-                                            }
-                                            readOnly={Number(selectedPlan.fixed_amount) > 0}
-                                            required
-                                            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                                            type="hidden"
+                                            name="plan_id"
+                                            value={selectedPlan.id}
                                         />
-                                        {errors.amount && (
-                                            <p className="mt-1 text-xs text-rose-400">
-                                                {errors.amount}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="w-full rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
-                                    >
-                                        {processing ? 'Processing...' : 'Confirm Investment'}
-                                    </button>
-                                </>
-                            )}
-                        </Form>
+                                        <div className="form-group">
+                                            <label className="text-light">Select Wallet</label>
+                                            <select
+                                                name="wallet_type"
+                                                defaultValue="deposit_wallet"
+                                                className="form-control"
+                                            >
+                                                <option value="deposit_wallet">
+                                                    Deposit Wallet
+                                                </option>
+                                                <option value="interest_wallet">
+                                                    Interest Wallet
+                                                </option>
+                                                <option value="balance_demo">Demo Balance</option>
+                                            </select>
+                                        </div>
+                                        <div className="form-group">
+                                            <label className="text-light">Amount</label>
+                                            <input
+                                                name="amount"
+                                                type="text"
+                                                defaultValue={
+                                                    Number(selectedPlan.fixed_amount) > 0
+                                                        ? selectedPlan.fixed_amount
+                                                        : selectedPlan.minimum
+                                                }
+                                                readOnly={Number(selectedPlan.fixed_amount) > 0}
+                                                className="form-control"
+                                                required
+                                            />
+                                            {errors.amount && (
+                                                <p className="text-danger small mt-1">
+                                                    {errors.amount}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="btn btn-warning btn-block font-weight-bold"
+                                        >
+                                            {processing ? 'Processing...' : 'Confirm Investment'}
+                                        </button>
+                                    </>
+                                )}
+                            </Form>
+                        </div>
                     </div>
                 </div>
             )}

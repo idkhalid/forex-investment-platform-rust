@@ -9,82 +9,75 @@ interface TransactionItem {
     charge: string;
     post_balance: string;
     details: string | null;
-    created_at: string;
 }
 
-interface TransactionsProps {
+export default function Transactions({
+    walletType,
+    transactions,
+}: {
     walletType: string;
     transactions: TransactionItem[];
-}
-
-export default function Transactions({ walletType, transactions }: TransactionsProps) {
+}) {
     return (
         <UserLayout>
             <Head title="Transactions" />
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <h1 className="text-2xl font-bold">Transactions</h1>
-                <div className="flex gap-2">
-                    <Link
-                        href="/user/transactions/deposit-wallet"
-                        className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                            walletType === 'deposit_wallet'
-                                ? 'bg-amber-500 text-slate-950'
-                                : 'border border-slate-700 text-slate-300'
-                        }`}
-                    >
-                        Deposit Wallet
-                    </Link>
-                    <Link
-                        href="/user/transactions/interest-wallet"
-                        className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                            walletType === 'interest_wallet'
-                                ? 'bg-amber-500 text-slate-950'
-                                : 'border border-slate-700 text-slate-300'
-                        }`}
-                    >
-                        Interest Wallet
-                    </Link>
+            <div className="cork-card p-4 mt-2">
+                <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                    <h5 className="text-white mb-0">Transactions</h5>
+                    <div>
+                        <Link
+                            href="/user/transactions/deposit-wallet"
+                            className={`btn btn-sm mr-2 ${
+                                walletType === 'deposit_wallet'
+                                    ? 'btn-warning'
+                                    : 'btn-outline-secondary'
+                            }`}
+                        >
+                            Deposit Wallet
+                        </Link>
+                        <Link
+                            href="/user/transactions/interest-wallet"
+                            className={`btn btn-sm ${
+                                walletType === 'interest_wallet'
+                                    ? 'btn-warning'
+                                    : 'btn-outline-secondary'
+                            }`}
+                        >
+                            Interest Wallet
+                        </Link>
+                    </div>
                 </div>
-            </div>
-
-            <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-6">
-                {transactions.length === 0 ? (
-                    <p className="text-sm text-slate-400">No transactions in this wallet.</p>
-                ) : (
-                    <table className="w-full text-left text-sm">
-                        <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
+                <div className="table-responsive">
+                    <table className="table table-dark table-striped mb-0">
+                        <thead>
                             <tr>
-                                <th className="py-2">TRX</th>
-                                <th className="py-2">Amount</th>
-                                <th className="py-2">Charge</th>
-                                <th className="py-2">Post Balance</th>
-                                <th className="py-2">Details</th>
+                                <th>TRX</th>
+                                <th>Amount</th>
+                                <th>Charge</th>
+                                <th>Post Balance</th>
+                                <th>Details</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/60">
-                            {transactions.map((trx) => (
-                                <tr key={trx.id}>
-                                    <td className="py-3 font-mono text-xs text-slate-300">
-                                        {trx.trx}
-                                    </td>
+                        <tbody>
+                            {transactions.map((t) => (
+                                <tr key={t.id}>
+                                    <td>{t.trx}</td>
                                     <td
-                                        className={`py-3 font-semibold ${
-                                            trx.trx_type === '+'
-                                                ? 'text-emerald-400'
-                                                : 'text-rose-400'
-                                        }`}
+                                        className={
+                                            t.trx_type === '+' ? 'text-success' : 'text-danger'
+                                        }
                                     >
-                                        {trx.trx_type}
-                                        {trx.amount}
+                                        {t.trx_type}
+                                        {t.amount}
                                     </td>
-                                    <td className="py-3 text-slate-400">{trx.charge}</td>
-                                    <td className="py-3 text-slate-200">{trx.post_balance}</td>
-                                    <td className="py-3 text-slate-300">{trx.details}</td>
+                                    <td>{t.charge}</td>
+                                    <td>{t.post_balance}</td>
+                                    <td>{t.details}</td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
-                )}
+                </div>
             </div>
         </UserLayout>
     );

@@ -1,183 +1,202 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { useThemeStyles } from '../../hooks/useThemeStyles';
 
 interface RegisterProps {
     referral: string | null;
 }
 
+const authStyles = [
+    '/assets/templates/cork/bootstrap/css/bootstrap.min.css',
+    '/assets/templates/cork/css/plugins.css',
+    '/assets/templates/cork/css/authentication/form-2.css',
+];
+
+const authInlineCss = `
+body {
+    width: 100%;
+    height: 100%;
+    display: block;
+    margin: auto;
+    background: url(/assets/images/frontend/register/5fce3a4f5d06e1607350863.jpg) no-repeat fixed center !important;
+    background-size: cover !important;
+}
+.form-form .form-container .form-content {
+    display: block;
+    width: 90% !important;
+    margin: 25px auto;
+    text-align: center;
+    border: 4px solid #fff !important;
+    padding: 25px;
+    background: rgba(0, 0, 0, 0.75) !important;
+    border-radius: 15px;
+}
+.btn-primary {
+    background: #df660b !important;
+    box-shadow: 0 0 0 transparent !important;
+    border: none !important;
+    font-size: 16px;
+    color: #fff;
+    padding: 13px !important;
+}
+input.form-control {
+    border: 1px solid #7c7b80 !important;
+    background: rgba(0, 0, 0, 0.5) !important;
+    color: #fff !important;
+    height: 50px;
+    padding-left: 15px !important;
+    font-size: 15px;
+}
+`;
+
 export default function Register({ referral }: RegisterProps) {
+    useThemeStyles(authStyles, 'form', authInlineCss);
+
     return (
         <>
             <Head title="Create Account" />
-            <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10 text-slate-100">
-                <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
-                    <div className="mb-6 text-center">
-                        <h1 className="text-2xl font-bold tracking-tight text-amber-400">
-                            Create Account
-                        </h1>
-                        <p className="mt-1 text-sm text-slate-400">
-                            Start trading &amp; investing on AutoTrading Platform
-                        </p>
+            <div className="form-container outer">
+                <div className="form-form">
+                    <div className="form-form-wrap">
+                        <div className="form-container">
+                            <div className="form-content">
+                                <Link href="/">
+                                    <img
+                                        src="/assets/images/logoIcon/logo.png"
+                                        className="navbar-logo"
+                                        alt="logo"
+                                        style={{ width: '200px' }}
+                                    />
+                                </Link>
+
+                                <div className="mt-4 d-flex gap-2">
+                                    <Link href="/login" className="btn btn-primary w-100 mr-2">
+                                        Login
+                                    </Link>
+                                    <Link href="/register" className="btn btn-primary w-100">
+                                        Register
+                                    </Link>
+                                </div>
+
+                                <h5 className="d-block mx-auto mt-4 mb-3 text-white">
+                                    Create your account
+                                </h5>
+
+                                <Form action="/register" method="post" className="text-left">
+                                    {({ errors, processing }) => (
+                                        <div className="form">
+                                            {referral && (
+                                                <div className="field-wrapper input">
+                                                    <input
+                                                        name="referral"
+                                                        type="text"
+                                                        defaultValue={referral}
+                                                        readOnly
+                                                        className="form-control"
+                                                    />
+                                                </div>
+                                            )}
+
+                                            <div className="row">
+                                                <div className="col-md-6 field-wrapper input">
+                                                    <input
+                                                        name="firstname"
+                                                        type="text"
+                                                        placeholder="First Name"
+                                                        className="form-control"
+                                                        required
+                                                    />
+                                                    {errors.firstname && (
+                                                        <p className="text-danger small mt-1">
+                                                            {errors.firstname}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className="col-md-6 field-wrapper input">
+                                                    <input
+                                                        name="lastname"
+                                                        type="text"
+                                                        placeholder="Last Name"
+                                                        className="form-control"
+                                                        required
+                                                    />
+                                                    {errors.lastname && (
+                                                        <p className="text-danger small mt-1">
+                                                            {errors.lastname}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="field-wrapper input">
+                                                <input
+                                                    name="username"
+                                                    type="text"
+                                                    placeholder="Username"
+                                                    className="form-control"
+                                                    required
+                                                />
+                                                {errors.username && (
+                                                    <p className="text-danger small mt-1">
+                                                        {errors.username}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="field-wrapper input">
+                                                <input
+                                                    name="email"
+                                                    type="email"
+                                                    placeholder="Email Address"
+                                                    className="form-control"
+                                                    required
+                                                />
+                                                {errors.email && (
+                                                    <p className="text-danger small mt-1">
+                                                        {errors.email}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="field-wrapper input">
+                                                <input
+                                                    name="password"
+                                                    type="password"
+                                                    placeholder="Password"
+                                                    className="form-control"
+                                                    required
+                                                />
+                                                {errors.password && (
+                                                    <p className="text-danger small mt-1">
+                                                        {errors.password}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="field-wrapper input">
+                                                <input
+                                                    name="password_confirmation"
+                                                    type="password"
+                                                    placeholder="Confirm Password"
+                                                    className="form-control"
+                                                    required
+                                                />
+                                            </div>
+
+                                            <button
+                                                type="submit"
+                                                disabled={processing}
+                                                className="btn btn-primary w-100"
+                                            >
+                                                {processing
+                                                    ? 'Creating Account...'
+                                                    : 'Create Account'}
+                                            </button>
+                                        </div>
+                                    )}
+                                </Form>
+                            </div>
+                        </div>
                     </div>
-
-                    <Form action="/register" method="post" className="space-y-4">
-                        {({ errors, processing }) => (
-                            <>
-                                {referral && (
-                                    <div>
-                                        <label
-                                            htmlFor="referral"
-                                            className="block text-sm font-medium text-slate-300"
-                                        >
-                                            Referred By
-                                        </label>
-                                        <input
-                                            id="referral"
-                                            name="referral"
-                                            type="text"
-                                            defaultValue={referral}
-                                            readOnly
-                                            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-amber-300"
-                                        />
-                                    </div>
-                                )}
-
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label
-                                            htmlFor="firstname"
-                                            className="block text-sm font-medium text-slate-300"
-                                        >
-                                            First Name
-                                        </label>
-                                        <input
-                                            id="firstname"
-                                            name="firstname"
-                                            type="text"
-                                            required
-                                            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                        />
-                                        {errors.firstname && (
-                                            <p className="mt-1 text-xs text-rose-400">
-                                                {errors.firstname}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <label
-                                            htmlFor="lastname"
-                                            className="block text-sm font-medium text-slate-300"
-                                        >
-                                            Last Name
-                                        </label>
-                                        <input
-                                            id="lastname"
-                                            name="lastname"
-                                            type="text"
-                                            required
-                                            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                        />
-                                        {errors.lastname && (
-                                            <p className="mt-1 text-xs text-rose-400">
-                                                {errors.lastname}
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label
-                                        htmlFor="username"
-                                        className="block text-sm font-medium text-slate-300"
-                                    >
-                                        Username
-                                    </label>
-                                    <input
-                                        id="username"
-                                        name="username"
-                                        type="text"
-                                        required
-                                        className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                    />
-                                    {errors.username && (
-                                        <p className="mt-1 text-xs text-rose-400">
-                                            {errors.username}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label
-                                        htmlFor="email"
-                                        className="block text-sm font-medium text-slate-300"
-                                    >
-                                        Email
-                                    </label>
-                                    <input
-                                        id="email"
-                                        name="email"
-                                        type="email"
-                                        required
-                                        className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                    />
-                                    {errors.email && (
-                                        <p className="mt-1 text-xs text-rose-400">{errors.email}</p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label
-                                        htmlFor="password"
-                                        className="block text-sm font-medium text-slate-300"
-                                    >
-                                        Password
-                                    </label>
-                                    <input
-                                        id="password"
-                                        name="password"
-                                        type="password"
-                                        required
-                                        className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                    />
-                                    {errors.password && (
-                                        <p className="mt-1 text-xs text-rose-400">
-                                            {errors.password}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label
-                                        htmlFor="password_confirmation"
-                                        className="block text-sm font-medium text-slate-300"
-                                    >
-                                        Confirm Password
-                                    </label>
-                                    <input
-                                        id="password_confirmation"
-                                        name="password_confirmation"
-                                        type="password"
-                                        required
-                                        className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                    />
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="w-full rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-60"
-                                >
-                                    {processing ? 'Creating Account...' : 'Create Account'}
-                                </button>
-                            </>
-                        )}
-                    </Form>
-
-                    <p className="mt-6 text-center text-sm text-slate-400">
-                        Already have an account?{' '}
-                        <Link href="/login" className="font-medium text-amber-400 hover:underline">
-                            Sign In
-                        </Link>
-                    </p>
                 </div>
             </div>
         </>

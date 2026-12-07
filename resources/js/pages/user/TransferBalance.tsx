@@ -15,74 +15,62 @@ export default function TransferBalance({
     return (
         <UserLayout>
             <Head title="Transfer Balance" />
-            <div className="mx-auto max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-8">
-                <h1 className="text-2xl font-bold">Transfer Balance</h1>
-                <p className="mt-1 text-sm text-slate-400">
-                    Send funds from your Deposit Wallet to another user. Fee: {fixedCharge} +{' '}
-                    {percentCharge}%.
-                </p>
-
-                {!enabled ? (
-                    <p className="mt-6 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-300">
-                        Balance transfer is currently disabled by administrator.
-                    </p>
-                ) : (
-                    <Form action="/user/transfer-balance" method="post" className="mt-6 space-y-4">
-                        {({ errors, processing }) => (
-                            <>
-                                <div>
-                                    <label
-                                        htmlFor="username"
-                                        className="block text-sm font-medium text-slate-300"
-                                    >
-                                        Recipient Username
-                                    </label>
-                                    <input
-                                        id="username"
-                                        name="username"
-                                        type="text"
-                                        required
-                                        className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                    />
-                                    {errors.username && (
-                                        <p className="mt-1 text-xs text-rose-400">
-                                            {errors.username}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label
-                                        htmlFor="amount"
-                                        className="block text-sm font-medium text-slate-300"
-                                    >
-                                        Amount
-                                    </label>
-                                    <input
-                                        id="amount"
-                                        name="amount"
-                                        type="text"
-                                        required
-                                        className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                                    />
-                                    {errors.amount && (
-                                        <p className="mt-1 text-xs text-rose-400">
-                                            {errors.amount}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="w-full rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-60"
-                                >
-                                    {processing ? 'Transferring...' : 'Transfer Balance'}
-                                </button>
-                            </>
+            <div className="row justify-content-center mt-3">
+                <div className="col-lg-6">
+                    <div className="cork-card p-4">
+                        <h5 className="text-white mb-2">Transfer Balance</h5>
+                        <p className="text-muted small mb-4">
+                            Fee: {fixedCharge} + {percentCharge}%
+                        </p>
+                        {!enabled ? (
+                            <div className="alert alert-warning">
+                                Balance transfer is currently disabled.
+                            </div>
+                        ) : (
+                            <Form action="/user/transfer-balance" method="post">
+                                {({ errors, processing }) => (
+                                    <>
+                                        <div className="form-group">
+                                            <label className="text-light">Recipient Username</label>
+                                            <input
+                                                name="username"
+                                                type="text"
+                                                className="form-control"
+                                                required
+                                            />
+                                            {errors.username && (
+                                                <p className="text-danger small mt-1">
+                                                    {errors.username}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <div className="form-group">
+                                            <label className="text-light">Amount</label>
+                                            <input
+                                                name="amount"
+                                                type="text"
+                                                className="form-control"
+                                                required
+                                            />
+                                            {errors.amount && (
+                                                <p className="text-danger small mt-1">
+                                                    {errors.amount}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="btn btn-warning btn-block font-weight-bold"
+                                        >
+                                            {processing ? 'Transferring...' : 'Transfer Balance'}
+                                        </button>
+                                    </>
+                                )}
+                            </Form>
                         )}
-                    </Form>
-                )}
+                    </div>
+                </div>
             </div>
         </UserLayout>
     );
