@@ -2,6 +2,7 @@ pub mod dashboard;
 pub mod deposits;
 pub mod invests;
 pub mod plans;
+pub mod profile;
 pub mod referrals;
 pub mod tickets;
 pub mod trades;

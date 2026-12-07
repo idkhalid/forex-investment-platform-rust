@@ -1,4 +1,5 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
+import AdminLayout from '../../layouts/AdminLayout';
 
 interface AdminPlanItem {
     id: number;
@@ -7,118 +8,112 @@ interface AdminPlanItem {
     maximum: string;
     interest: string;
     times: number;
-    repeat_time: number;
     status: boolean;
 }
 
-interface AdminPlansProps {
-    plans: AdminPlanItem[];
-}
-
-export default function AdminPlans({ plans }: AdminPlansProps) {
+export default function AdminPlans({ plans }: { plans: AdminPlanItem[] }) {
     return (
-        <>
+        <AdminLayout>
             <Head title="Manage Plans" />
-            <div className="min-h-screen bg-slate-950 text-slate-100">
-                <header className="border-b border-slate-800 bg-slate-900/80">
-                    <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-                        <Link href="/admin/dashboard" className="text-lg font-bold text-amber-400">
-                            AutoTrading Admin
-                        </Link>
-                        <Link href="/admin/dashboard" className="text-sm text-slate-400 hover:text-white">
-                            Back to Dashboard
-                        </Link>
-                    </div>
-                </header>
-
-                <main className="mx-auto max-w-6xl px-6 py-8">
-                    <h1 className="mb-6 text-2xl font-bold">Manage Investment Plans</h1>
-
-                    <div className="grid gap-6 lg:grid-cols-3">
-                        <section className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-                            <h2 className="mb-4 text-lg font-semibold">Create Plan</h2>
-                            <Form action="/admin/plans" method="post" className="space-y-3">
-                                {({ processing }) => (
-                                    <>
+            <div className="row">
+                <div className="col-lg-4 mb-3">
+                    <div className="cork-card p-4">
+                        <h5 className="text-white mb-3">Create Plan</h5>
+                        <Form action="/admin/plans" method="post">
+                            {({ processing }) => (
+                                <>
+                                    <div className="form-group">
                                         <input
                                             name="name"
                                             placeholder="Plan Name"
+                                            className="form-control"
                                             required
-                                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
                                         />
-                                        <div className="grid grid-cols-2 gap-2">
+                                    </div>
+                                    <div className="row">
+                                        <div className="col-6 form-group">
                                             <input
                                                 name="minimum"
-                                                placeholder="Min (e.g. 100)"
+                                                placeholder="Minimum"
+                                                className="form-control"
                                                 required
-                                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-                                            />
-                                            <input
-                                                name="maximum"
-                                                placeholder="Max (e.g. 5000)"
-                                                required
-                                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
                                             />
                                         </div>
-                                        <div className="grid grid-cols-3 gap-2">
+                                        <div className="col-6 form-group">
+                                            <input
+                                                name="maximum"
+                                                placeholder="Maximum"
+                                                className="form-control"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="row">
+                                        <div className="col-4 form-group">
                                             <input
                                                 name="interest"
                                                 placeholder="Rate %"
+                                                className="form-control"
                                                 required
-                                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
                                             />
+                                        </div>
+                                        <div className="col-4 form-group">
                                             <input
                                                 name="times"
                                                 type="number"
                                                 defaultValue={24}
+                                                className="form-control"
                                                 required
-                                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
                                             />
+                                        </div>
+                                        <div className="col-4 form-group">
                                             <input
                                                 name="repeat_time"
                                                 type="number"
                                                 defaultValue={10}
+                                                className="form-control"
                                                 required
-                                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
                                             />
                                         </div>
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="w-full rounded-lg bg-amber-500 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400"
-                                        >
-                                            Create Plan
-                                        </button>
-                                    </>
-                                )}
-                            </Form>
-                        </section>
-
-                        <section className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-6 lg:col-span-2">
-                            <table className="w-full text-left text-sm">
-                                <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
+                                    </div>
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="btn btn-warning btn-block font-weight-bold"
+                                    >
+                                        Create Plan
+                                    </button>
+                                </>
+                            )}
+                        </Form>
+                    </div>
+                </div>
+                <div className="col-lg-8">
+                    <div className="cork-card p-4">
+                        <h5 className="text-white mb-3">Investment Plans</h5>
+                        <div className="table-responsive">
+                            <table className="table table-dark table-striped mb-0">
+                                <thead>
                                     <tr>
-                                        <th className="py-2">Name</th>
-                                        <th className="py-2">Range</th>
-                                        <th className="py-2">Interest</th>
-                                        <th className="py-2">Status</th>
-                                        <th className="py-2">Action</th>
+                                        <th>Name</th>
+                                        <th>Range</th>
+                                        <th>Interest</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-800/60">
+                                <tbody>
                                     {plans.map((p) => (
                                         <tr key={p.id}>
-                                            <td className="py-3 font-medium text-white">{p.name}</td>
-                                            <td className="py-3 text-slate-300">
+                                            <td>{p.name}</td>
+                                            <td>
                                                 {p.minimum} - {p.maximum}
                                             </td>
-                                            <td className="py-3 text-amber-400">
+                                            <td className="text-warning">
                                                 {p.interest}% / {p.times}h
                                             </td>
-                                            <td className="py-3">
-                                                {p.status ? 'Active' : 'Inactive'}
-                                            </td>
-                                            <td className="py-3">
+                                            <td>{p.status ? 'Active' : 'Inactive'}</td>
+                                            <td>
                                                 <Form
                                                     action={`/admin/plans/${p.id}/toggle-status`}
                                                     method="post"
@@ -127,7 +122,7 @@ export default function AdminPlans({ plans }: AdminPlansProps) {
                                                         <button
                                                             type="submit"
                                                             disabled={processing}
-                                                            className="rounded border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:border-amber-400"
+                                                            className="btn btn-sm btn-outline-warning"
                                                         >
                                                             Toggle
                                                         </button>
@@ -138,10 +133,10 @@ export default function AdminPlans({ plans }: AdminPlansProps) {
                                     ))}
                                 </tbody>
                             </table>
-                        </section>
+                        </div>
                     </div>
-                </main>
+                </div>
             </div>
-        </>
+        </AdminLayout>
     );
 }

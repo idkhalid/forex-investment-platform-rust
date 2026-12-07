@@ -44,6 +44,8 @@ pub struct User {
     #[default]
     pub is_admin: bool,
     #[serde(skip)]
+    pub api_token: Option<String>,
+    #[serde(skip)]
     pub tsc: Option<String>,
     pub provider: Option<String>,
     pub provider_id: Option<String>,

@@ -35,6 +35,10 @@ pub fn routes(route: &mut Router) {
 
         route.prefix("/user").group(|route| {
             route.get("/dashboard", user::dashboard::show);
+            route.get("/profile-setting", user::profile::edit);
+            route.post("/profile-setting", user::profile::update_profile);
+            route.get("/change-password", user::profile::edit_password);
+            route.post("/change-password", user::profile::update_password);
             route.get("/plan", user::plans::index);
             route.post("/plans", user::plans::store);
             route.get("/interest/log", user::invests::index);
@@ -69,6 +73,8 @@ pub fn routes(route: &mut Router) {
             .middleware(ensure_admin)
             .group(|route| {
                 route.get("/dashboard", admin::dashboard::show);
+                route.get("/setting", admin::settings::edit);
+                route.post("/setting", admin::settings::update_setting);
 
                 route.get("/users", admin::users::index);
                 route.post("/users/{user}/toggle-status", admin::users::toggle_status);

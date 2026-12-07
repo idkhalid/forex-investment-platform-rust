@@ -235,6 +235,22 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                     </div>
                                 </Link>
                             </li>
+                            <li className="menu">
+                                <Link href="/user/profile-setting" className="dropdown-toggle">
+                                    <div>
+                                        <i className="fas fa-user-cog mr-2" />
+                                        <span>Profile Setting</span>
+                                    </div>
+                                </Link>
+                            </li>
+                            <li className="menu">
+                                <Link href="/user/change-password" className="dropdown-toggle">
+                                    <div>
+                                        <i className="fas fa-key mr-2" />
+                                        <span>Change Password</span>
+                                    </div>
+                                </Link>
+                            </li>
                             {user?.is_admin && (
                                 <li className="menu">
                                     <Link href="/admin/dashboard" className="dropdown-toggle">
