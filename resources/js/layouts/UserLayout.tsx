@@ -62,6 +62,11 @@ export default function UserLayout({ children }: UserLayoutProps) {
     const { auth, status } = usePage<SharedProps>().props;
     const user = auth.user;
     const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [profileOpen, setProfileOpen] = useState(false);
+
+    const formattedDemoBalance = Number(user?.balance_demo ?? 0).toLocaleString('en-US', {
+        maximumFractionDigits: 0,
+    });
 
     useEffect(() => {
         if (document.querySelector('script[data-tv-ticker="true"]')) return;
@@ -81,52 +86,185 @@ export default function UserLayout({ children }: UserLayoutProps) {
                             src="/assets/images/logoIcon/logo.png"
                             className="navbar-logo"
                             alt="logo"
-                            style={{ width: '190px' }}
+                            style={{ width: '200px' }}
                         />
                     </Link>
                 </header>
             </div>
 
             <div className="sub-header-container">
-                <header className="header navbar navbar-expand-sm pt-2">
-                    <button
-                        type="button"
-                        onClick={() => setSidebarOpen((v) => !v)}
-                        className="sidebarCollapse btn btn-link text-white p-0 ml-3"
+                <header className="header navbar navbar-expand-sm pt-3">
+                    <a
+                        href="#sidebar"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            setSidebarOpen((v) => !v);
+                        }}
+                        className="sidebarCollapse"
+                        data-placement="bottom"
                     >
-                        <i className="fas fa-bars fa-lg" />
-                    </button>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 22 22"
+                            fill="#ffffff"
+                            stroke="#ffffff"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="feather feather-menu"
+                        >
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </a>
 
-                    <ul className="navbar-item flex-row ml-auto mr-3 mb-0 d-flex align-items-center list-unstyled">
+                    <ul className="navbar-item flex-row ml-md-auto ml-auto">
                         <li
-                            className="nav-item mr-3"
+                            className="nav-item"
                             style={{
                                 background: '#3e3e3e',
-                                padding: '6px 12px',
+                                marginTop: '3px',
+                                padding: '7px',
+                                paddingTop: '8px',
                                 borderRadius: '5px',
                             }}
                         >
-                            <span style={{ display: 'block', color: '#fff', fontSize: '13px' }}>
-                                Demo: {user?.balance_demo ?? '0.00'}{' '}
+                            <span style={{ display: 'block', color: '#fff' }}>
+                                Rp {formattedDemoBalance}{' '}
                                 <span className="badge badge-danger">FREE</span>
                             </span>
                         </li>
-                        <li className="nav-item">
-                            <img
-                                src="/assets/images/default.jpg"
-                                alt="profile"
-                                className="rounded-circle"
-                                style={{ width: '34px', height: '34px', objectFit: 'cover' }}
-                            />
+
+                        <li className="nav-item dropdown notification-dropdown">
+                            <a
+                                href="#notifications"
+                                onClick={(e) => e.preventDefault()}
+                                className="nav-link dropdown-toggle"
+                                id="notificationDropdown"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="28"
+                                    height="28"
+                                    viewBox="0 0 22 22"
+                                    fill="#ffffff"
+                                    stroke="#ffffff"
+                                    strokeWidth="4"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                </svg>
+                                <span className="badge badge-success" />
+                            </a>
+                        </li>
+
+                        <li
+                            className={`nav-item dropdown user-profile-dropdown order-lg-0 order-1 ${
+                                profileOpen ? 'show' : ''
+                            }`}
+                        >
+                            <a
+                                href="#profile"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    setProfileOpen((v) => !v);
+                                }}
+                                className="nav-link dropdown-toggle user"
+                                id="userProfileDropdown"
+                                aria-expanded={profileOpen}
+                            >
+                                <img
+                                    src="/assets/images/default.jpg"
+                                    alt="admin-profile"
+                                    className="img-fluid rounded-circle"
+                                />
+                            </a>
+                            <div
+                                className={`dropdown-menu position-absolute animated fadeInUp ${
+                                    profileOpen ? 'show' : ''
+                                }`}
+                                style={{
+                                    marginTop: '32px',
+                                    width: '250px',
+                                    background: '#1f1f1f',
+                                    border: '1px solid #fff',
+                                    right: 0,
+                                    left: 'auto',
+                                }}
+                                aria-labelledby="userProfileDropdown"
+                            >
+                                <div
+                                    className="user-profile-section"
+                                    style={{
+                                        paddingBottom: '20px',
+                                        borderBottom: '1px solid #494949',
+                                        background: '#1f1f1f',
+                                    }}
+                                >
+                                    <div className="media mx-auto">
+                                        <img
+                                            src="/assets/images/default.jpg"
+                                            className="img-fluid mr-2 rounded-circle"
+                                            alt="avatar"
+                                            style={{
+                                                width: '70px',
+                                                height: '70px',
+                                                objectFit: 'cover',
+                                            }}
+                                        />
+                                        <div className="media-body ml-2">
+                                            <h5 className="text-white mb-1">({user?.username})</h5>
+                                            <p className="text-light small mb-2">
+                                                {user?.firstname} {user?.lastname}
+                                            </p>
+                                            <Link
+                                                href="/user/profile-setting"
+                                                className="btn btn-sm btn-primary rounded"
+                                                style={{ borderRadius: '48px' }}
+                                            >
+                                                View Profile
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="dropdown-item">
+                                    <Link href="/user/profile-setting" className="text-white">
+                                        <i className="fas fa-user mr-2" /> My Profile
+                                    </Link>
+                                </div>
+                                <div className="dropdown-item">
+                                    <Link href="/user/interest/log" className="text-white">
+                                        <i className="fas fa-check-circle mr-2" /> My Investment
+                                    </Link>
+                                </div>
+                                <div className="dropdown-item">
+                                    <Form action="/logout" method="post">
+                                        {({ processing }) => (
+                                            <button
+                                                type="submit"
+                                                disabled={processing}
+                                                className="btn btn-link p-0 text-white"
+                                            >
+                                                <i className="fas fa-sign-out-alt mr-2" /> Log Out
+                                            </button>
+                                        )}
+                                    </Form>
+                                </div>
+                            </div>
                         </li>
                     </ul>
                 </header>
             </div>
 
-            <div style={{ display: 'block', marginTop: '115px' }}>
+            <div style={{ display: 'block', marginTop: '150px' }}>
                 <div
                     dangerouslySetInnerHTML={{
-                        __html: `<tv-ticker-tape symbols="FX:EURUSD,BITSTAMP:BTCUSD,BITSTAMP:ETHUSD,CMCMARKETS:GOLD,CRYPTOCAP:BNB" hide-chart theme="dark"></tv-ticker-tape>`,
+                        __html: `<tv-ticker-tape symbols="FX:EURUSD,BITSTAMP:BTCUSD,BITSTAMP:ETHUSD,CMCMARKETS:GOLD,CRYPTOCAP:BNB" hide-chart theme="dark" style="position: relative; top: -25px;"></tv-ticker-tape>`,
                     }}
                 />
             </div>

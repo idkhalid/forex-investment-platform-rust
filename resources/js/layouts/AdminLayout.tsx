@@ -75,14 +75,33 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </div>
 
             <div className="sub-header-container">
-                <header className="header navbar navbar-expand-sm pt-2">
-                    <button
-                        type="button"
-                        onClick={() => setSidebarOpen((v) => !v)}
-                        className="sidebarCollapse btn btn-link text-white p-0 ml-3"
+                <header className="header navbar navbar-expand-sm pt-3">
+                    <a
+                        href="#sidebar"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            setSidebarOpen((v) => !v);
+                        }}
+                        className="sidebarCollapse"
+                        data-placement="bottom"
                     >
-                        <i className="fas fa-bars fa-lg" />
-                    </button>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 22 22"
+                            fill="#ffffff"
+                            stroke="#ffffff"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="feather feather-menu"
+                        >
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </a>
                     <ul className="navbar-item flex-row ml-auto mr-3 mb-0 d-flex align-items-center list-unstyled">
                         <li className="nav-item mr-3 text-dark font-weight-bold">
                             Admin: {auth.user?.username}
