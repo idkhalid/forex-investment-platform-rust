@@ -2,7 +2,10 @@ use laravel::db::seeder;
 use laravel::model::create;
 use laravel::numeric::Decimal;
 
-use crate::models::{Admin, GeneralSetting, Plan, Referral, TimeSetting, User};
+use crate::models::{
+    Admin, Gateway, GatewayCurrency, GeneralSetting, Plan, Referral, TimeSetting, User,
+    WithdrawMethod,
+};
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
@@ -117,6 +120,82 @@ pub async fn database() -> laravel::Result<()> {
             .await?;
         }
     }
+
+    create!(Gateway {
+        code: 1001,
+        alias: "bank_transfer",
+        name: "Bank Transfer (Manual)",
+        status: true,
+        crypto: false,
+        description: Some("Transfer to BCA / Mandiri and upload your reference note.".to_string()),
+    })
+    .await?;
+
+    create!(GatewayCurrency {
+        name: Some("Bank Transfer IDR".to_string()),
+        currency: "IDR",
+        symbol: "Rp",
+        method_code: 1001,
+        gateway_alias: Some("bank_transfer".to_string()),
+        min_amount: "50.00".parse::<Decimal>()?,
+        max_amount: "100000.00".parse::<Decimal>()?,
+        percent_charge: "0.00".parse::<Decimal>()?,
+        fixed_charge: "0.00".parse::<Decimal>()?,
+        rate: "1.00".parse::<Decimal>()?,
+    })
+    .await?;
+
+    create!(Gateway {
+        code: 1002,
+        alias: "usdt_trc20",
+        name: "USDT TRC20 (Manual)",
+        status: true,
+        crypto: true,
+        description: Some("Send USDT (TRC20) and submit your transaction hash.".to_string()),
+    })
+    .await?;
+
+    create!(GatewayCurrency {
+        name: Some("USDT TRC20".to_string()),
+        currency: "USDT",
+        symbol: "USDT",
+        method_code: 1002,
+        gateway_alias: Some("usdt_trc20".to_string()),
+        min_amount: "10.00".parse::<Decimal>()?,
+        max_amount: "50000.00".parse::<Decimal>()?,
+        percent_charge: "1.00".parse::<Decimal>()?,
+        fixed_charge: "1.00".parse::<Decimal>()?,
+        rate: "1.00".parse::<Decimal>()?,
+    })
+    .await?;
+
+    create!(WithdrawMethod {
+        name: "Bank Transfer",
+        min_limit: "50.00".parse::<Decimal>()?,
+        max_limit: "50000.00".parse::<Decimal>()?,
+        delay: Some("1-2 Business Days".to_string()),
+        fixed_charge: "2.00".parse::<Decimal>()?,
+        rate: "1.00".parse::<Decimal>()?,
+        percent_charge: "1.00".parse::<Decimal>()?,
+        currency: "IDR",
+        description: Some("Withdraw directly to your local bank account.".to_string()),
+        status: true,
+    })
+    .await?;
+
+    create!(WithdrawMethod {
+        name: "USDT TRC20",
+        min_limit: "20.00".parse::<Decimal>()?,
+        max_limit: "25000.00".parse::<Decimal>()?,
+        delay: Some("1-12 Hours".to_string()),
+        fixed_charge: "1.00".parse::<Decimal>()?,
+        rate: "1.00".parse::<Decimal>()?,
+        percent_charge: "0.50".parse::<Decimal>()?,
+        currency: "USDT",
+        description: Some("Withdraw to your USDT TRC20 wallet address.".to_string()),
+        status: true,
+    })
+    .await?;
 
     Ok(())
 }
