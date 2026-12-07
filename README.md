@@ -1,34 +1,137 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AutoTrading Platform (Laravel for Rust)
 
-## About Laravel
+A full-stack forex & cryptocurrency investment and demo trading platform built with **Laravel for Rust** (`laravel-rust`), **Inertia.js v3**, **React 19**, **TypeScript**, and **MySQL**, ported from the original Laravel PHP architecture.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Multi-Wallet System:** Separate `deposit_wallet`, `interest_wallet`, and `balance_demo` balances with atomic database transactions (`db::transaction`) and full `transactions` ledger tracking.
+- **Investment Plans & Automated Scheduler:**
+  - Flexible min/max or fixed-amount plans with percentage or fixed returns and optional capital-back or lifetime schedules.
+  - Built-in background scheduler (`src/console/mod.rs`) running every 5 minutes to distribute interest payouts while skipping configured `off_day` weekdays and `holidays`.
+- **Demo Trading Terminal (`/user/trade`):**
+  - Embedded TradingView chart widget and live ticker tape.
+  - Buy/Sell orders (`30s` to `1M` durations) backed by live BTC/USD market pricing (Coinlore API) and automated 1-minute server-side settlement.
+- **Multi-Level Referral System:**
+  - Referral registration links (`/register/{username}`), configurable commission levels for `deposit`, `invest`, and `interest`, and promotional HTML banner tools (`/user/promotional-tool`).
+- **Deposits, Withdrawals & Balance Transfer:**
+  - Deposit and withdrawal request workflows with fee calculation, history logs, and admin approval/rejection (automatic refund to `interest_wallet` on withdrawal rejection).
+  - User-to-user `deposit_wallet` balance transfer with configurable fixed and percentage fees.
+- **Security & Support:**
+  - Session authentication for users and admins, Google Authenticator TOTP 2FA (`/user/twofactor`), profile & password management, and support tickets (`/ticket`).
+- **Admin Panel (`/admin`):**
+  - Overview stats, user ban/unban & balance adjustments, investment plan creation & toggling, deposit/withdrawal approvals, support ticket replies, and general settings (`/admin/setting`).
+- **REST API (`/api/*`):**
+  - Stateless Bearer token authentication (`ApiTokens` `RequestGuard` with SHA-256 hashed tokens) for `/api/login`, `/api/register`, `/api/general-setting`, and `/api/user/dashboard`.
 
-## Learning Laravel
+---
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+## Tech Stack
 
-## Code of Conduct
+- **Backend:** Rust (`edition = "2024"`, `rust-version = "1.99"`), `laravel-rust` `0.2`, SQLx (`MySQL` / `MariaDB`)
+- **Frontend:** Inertia.js v3, React 19, TypeScript, Vite Plus (`vp`), Cork & Landing2 Bootstrap 4 theme assets (`public/assets/`)
+- **Testing:** `#[laravel::test]` integration suite (`tests/*.rs`)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Requirements
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+- **Rust** `1.99+` (via [rustup.rs](https://rustup.rs/))
+  - On Windows: **Visual Studio Build Tools** with the *Desktop development with C++* (`MSVC` linker `link.exe`) workload.
+- **Node.js** `22.18+` (LTS) and **npm**
+- **MySQL** `8.0+` or **MariaDB** `10.4+`
+- **Laravel CLI** (optional, or run commands via `cargo run -- <command>`)
 
-## License
+---
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Local Installation
+
+1. **Clone the repository:**
+
+   ```bash
+   git clone https://github.com/idkhalid/forex-investment-platform-rust.git
+   cd forex-investment-platform-rust
+   ```
+
+2. **Install frontend dependencies and build assets:**
+
+   ```bash
+   npm install
+   npm run build
+   ```
+
+3. **Configure environment variables:**
+
+   Copy `.env.example` to `.env` (if not already present) and configure your MySQL connection:
+
+   ```env
+   APP_NAME="AutoTrading"
+   APP_ENV=local
+   APP_DEBUG=true
+   APP_URL=http://localhost:8000
+
+   DB_CONNECTION=mysql
+   DATABASE_URL=mysql://root@127.0.0.1/trading_forex_rust
+   ```
+
+   For running automated tests, configure `.env.testing`:
+
+   ```env
+   APP_NAME="AutoTrading"
+   APP_ENV=testing
+   APP_DEBUG=true
+   APP_URL=http://localhost:8000
+
+   DB_CONNECTION=mysql
+   DATABASE_URL=mysql://root@127.0.0.1/trading_forex_rust_test
+   ```
+
+4. **Create the MySQL databases:**
+
+   ```sql
+   CREATE DATABASE IF NOT EXISTS trading_forex_rust CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE IF NOT EXISTS trading_forex_rust_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+5. **Run database migrations and seeders:**
+
+   ```bash
+   cargo run -- migrate:fresh --seed
+   ```
+
+   This runs all 24 migrations and seeds default settings, time intervals, investment plans, referral levels, deposit gateways, withdrawal methods, promotional banners, and default accounts.
+
+6. **Start the development server:**
+
+   ```bash
+   npm run dev
+   ```
+
+   *(Or `laravel dev` if you have the Laravel CLI installed.)*  
+   Open `http://localhost:8000` in your browser.
+
+---
+
+## Default Seeded Accounts
+
+- **User Account:** `test@example.com` / `password` (`/login`)
+- **Admin Account:** `admin@autotrading.my.id` / `password` (`/admin/login`)
+
+> **Note:** Change default credentials before deploying to production.
+
+---
+
+## Verification & Testing
+
+```bash
+# Run Rust integration tests
+cargo test
+
+# Lint Rust code
+cargo clippy --all-targets
+
+# Typecheck & build frontend assets
+npm run types:check
+npm run build
+```
