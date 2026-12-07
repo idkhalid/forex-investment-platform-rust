@@ -20,18 +20,18 @@ body {
     color: #888ea8;
     height: 100%;
     font-size: 0.875rem;
-    background: #2f2f2e !important;
+    background: #2f2f2e;
     overflow-x: hidden;
     overflow-y: auto;
     letter-spacing: 0.0312rem;
     font-family: 'Nunito', sans-serif;
 }
 .navbar {
-    background: #242a34 !important;
+    background: #242a34;
 }
 .sub-header-container .navbar {
     box-shadow: 0 6px 10px 0 rgba(0, 0, 0, .14), 0 1px 18px 0 rgba(0, 0, 0, .12), 0 3px 5px -1px rgba(0, 0, 0, .2);
-    background: #ff9901 !important;
+    background: #ff9901;
     border-radius: 0;
     padding: 9px 0;
     justify-content: flex-start;
@@ -42,13 +42,18 @@ body {
     background: #232529 !important;
 }
 #sidebar ul.menu-categories li.menu > .dropdown-toggle {
-    color: rgba(255, 255, 255, 0.75) !important;
+    color: rgba(255,255,255, 0.6) !important;
+}
+.navbar .navbar-item .nav-item.user-profile-dropdown .dropdown-menu {
+    max-width: 300px !important;
+    width: 300px !important;
+    background: #1f1f1f !important;
+    border: 1px solid #fff;
 }
 .cork-card {
     background: #1f1f1f !important;
     border-radius: 5px;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.1) !important;
-    border: none !important;
+    box-shadow: 0 0 10px rgba(255,255,255, 0.1) !important;
 }
 .form-control {
     border: 1px solid #242424 !important;
@@ -63,6 +68,11 @@ export default function UserLayout({ children }: UserLayoutProps) {
     const user = auth.user;
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [profileOpen, setProfileOpen] = useState(false);
+    const [openMenu, setOpenMenu] = useState<string | null>(null);
+
+    const toggleMenu = (key: string) => {
+        setOpenMenu((prev) => (prev === key ? null : key));
+    };
 
     const formattedDemoBalance = Number(user?.balance_demo ?? 0).toLocaleString('en-US', {
         maximumFractionDigits: 0,
@@ -191,8 +201,6 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                 style={{
                                     marginTop: '32px',
                                     width: '250px',
-                                    background: '#1f1f1f',
-                                    border: '1px solid #fff',
                                     right: 0,
                                     left: 'auto',
                                 }}
@@ -202,7 +210,7 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                     className="user-profile-section"
                                     style={{
                                         paddingBottom: '20px',
-                                        borderBottom: '1px solid #494949',
+                                        borderBottom: '1px solid #1f1f1f',
                                         background: '#1f1f1f',
                                     }}
                                 >
@@ -211,20 +219,16 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                             src="/assets/images/default.jpg"
                                             className="img-fluid mr-2 rounded-circle"
                                             alt="avatar"
-                                            style={{
-                                                width: '70px',
-                                                height: '70px',
-                                                objectFit: 'cover',
-                                            }}
+                                            style={{ width: '90px', height: '90px' }}
                                         />
-                                        <div className="media-body ml-2">
-                                            <h5 className="text-white mb-1">({user?.username})</h5>
-                                            <p className="text-light small mb-2">
+                                        <div className="media-body" style={{ marginLeft: '5px' }}>
+                                            <h5 style={{ fontSize: '20px' }}>({user?.username})</h5>
+                                            <p style={{ fontSize: '14px', marginTop: '5px' }}>
                                                 {user?.firstname} {user?.lastname}
                                             </p>
                                             <Link
                                                 href="/user/profile-setting"
-                                                className="btn btn-sm btn-primary rounded"
+                                                className="btn btn-sm btn-primary rounded mt-2 w-75"
                                                 style={{ borderRadius: '48px' }}
                                             >
                                                 View Profile
@@ -233,13 +237,13 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                     </div>
                                 </div>
                                 <div className="dropdown-item">
-                                    <Link href="/user/profile-setting" className="text-white">
-                                        <i className="fas fa-user mr-2" /> My Profile
+                                    <Link href="/user/profile-setting">
+                                        <span>My Profile</span>
                                     </Link>
                                 </div>
                                 <div className="dropdown-item">
-                                    <Link href="/user/interest/log" className="text-white">
-                                        <i className="fas fa-check-circle mr-2" /> My Investment
+                                    <Link href="/user/interest/log">
+                                        <span>My Investment</span>
                                     </Link>
                                 </div>
                                 <div className="dropdown-item">
@@ -250,7 +254,7 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                                 disabled={processing}
                                                 className="btn btn-link p-0 text-white"
                                             >
-                                                <i className="fas fa-sign-out-alt mr-2" /> Log Out
+                                                Log Out
                                             </button>
                                         )}
                                     </Form>
@@ -276,119 +280,206 @@ export default function UserLayout({ children }: UserLayoutProps) {
                 <div className="sidebar-wrapper sidebar-theme">
                     <nav id="sidebar">
                         <ul className="list-unstyled menu-categories" id="accordionExample">
-                            <div className="user-block text-center my-4">
-                                <h6>Welcome User</h6>
+                            <div
+                                className="user-block"
+                                style={{ display: 'block', margin: '30px auto' }}
+                            >
+                                <h6 style={{ textAlign: 'center' }}>Welcome User</h6>
                                 <img
                                     src="/assets/images/default.jpg"
                                     alt="avatar"
-                                    className="rounded-circle mx-auto d-block my-3"
-                                    style={{ width: '60px', height: '60px', objectFit: 'cover' }}
+                                    style={{
+                                        width: '60px',
+                                        height: '60px',
+                                        display: 'block',
+                                        margin: '30px auto 20px auto',
+                                    }}
+                                    className="rounded-circle"
                                 />
-                                <span className="d-block text-white">
-                                    {user?.firstname ?? user?.username}
-                                    <br />({user?.username})
+                                <span
+                                    style={{
+                                        display: 'block',
+                                        margin: 'auto',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {user?.firstname} <br />( {user?.username} )
                                 </span>
                             </div>
 
                             <li className="menu">
                                 <Link href="/user/dashboard" className="dropdown-toggle">
                                     <div>
-                                        <i className="fas fa-home mr-2" />
+                                        <i className="fas fa-home mr-2 text-white" />
                                         <span>Dashboard</span>
                                     </div>
                                 </Link>
                             </li>
+
                             <li className="menu">
-                                <Link href="/user/trade" className="dropdown-toggle">
+                                <a
+                                    href="#account"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleMenu('account');
+                                    }}
+                                    aria-expanded={openMenu === 'account'}
+                                    className="dropdown-toggle"
+                                >
                                     <div>
-                                        <i className="fas fa-chart-bar mr-2" />
-                                        <span>Trade</span>
+                                        <i className="fas fa-cog mr-2 text-white" />
+                                        <span>Setting</span>
                                     </div>
-                                </Link>
+                                    <div>
+                                        <i className="fas fa-chevron-right text-white" />
+                                    </div>
+                                </a>
+                                <ul
+                                    className={`collapse submenu list-unstyled ${
+                                        openMenu === 'account' ? 'show' : ''
+                                    }`}
+                                >
+                                    <li>
+                                        <Link href="/user/profile-setting">Profile Setting</Link>
+                                    </li>
+                                    <li>
+                                        <Link href="/user/transfer-balance">Transfer Balance</Link>
+                                    </li>
+                                    <li>
+                                        <Link href="/user/change-password">Change Password</Link>
+                                    </li>
+                                    <li>
+                                        <Link href="/ticket">Support Ticket</Link>
+                                    </li>
+                                </ul>
                             </li>
+
                             <li className="menu">
                                 <Link href="/user/plan" className="dropdown-toggle">
                                     <div>
-                                        <i className="fas fa-check-circle mr-2" />
+                                        <i className="fas fa-check-circle mr-2 text-white" />
                                         <span>Investment</span>
                                     </div>
                                 </Link>
                             </li>
+
                             <li className="menu">
-                                <Link href="/user/interest/log" className="dropdown-toggle">
+                                <Link href="/user/trade" className="dropdown-toggle">
                                     <div>
-                                        <i className="fas fa-clock mr-2" />
-                                        <span>Interest Log</span>
+                                        <i className="fas fa-chart-bar mr-2 text-white" />
+                                        <span>Trade</span>
                                     </div>
                                 </Link>
                             </li>
+
                             <li className="menu">
-                                <Link href="/user/deposit" className="dropdown-toggle">
+                                <a
+                                    href="#depo"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleMenu('depo');
+                                    }}
+                                    aria-expanded={openMenu === 'depo'}
+                                    className="dropdown-toggle"
+                                >
                                     <div>
-                                        <i className="fas fa-dollar-sign mr-2" />
+                                        <i className="fas fa-dollar-sign mr-2 text-white" />
                                         <span>Deposit</span>
                                     </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/user/withdraw" className="dropdown-toggle">
                                     <div>
-                                        <i className="fas fa-credit-card mr-2" />
+                                        <i className="fas fa-chevron-right text-white" />
+                                    </div>
+                                </a>
+                                <ul
+                                    className={`collapse submenu list-unstyled ${
+                                        openMenu === 'depo' ? 'show' : ''
+                                    }`}
+                                >
+                                    <li>
+                                        <Link href="/user/deposit">Deposit</Link>
+                                    </li>
+                                    <li>
+                                        <Link href="/user/deposit/history">Deposit History</Link>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li className="menu">
+                                <a
+                                    href="#wd"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleMenu('wd');
+                                    }}
+                                    aria-expanded={openMenu === 'wd'}
+                                    className="dropdown-toggle"
+                                >
+                                    <div>
+                                        <i className="fas fa-credit-card mr-2 text-white" />
                                         <span>Withdraw</span>
                                     </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/user/transfer-balance" className="dropdown-toggle">
                                     <div>
-                                        <i className="fas fa-exchange-alt mr-2" />
-                                        <span>Transfer Balance</span>
+                                        <i className="fas fa-chevron-right text-white" />
                                     </div>
-                                </Link>
+                                </a>
+                                <ul
+                                    className={`collapse submenu list-unstyled ${
+                                        openMenu === 'wd' ? 'show' : ''
+                                    }`}
+                                >
+                                    <li>
+                                        <Link href="/user/withdraw">Withdraw</Link>
+                                    </li>
+                                    <li>
+                                        <Link href="/user/withdraw/history">Withdraw History</Link>
+                                    </li>
+                                </ul>
                             </li>
+
                             <li className="menu">
                                 <Link
                                     href="/user/transactions/deposit-wallet"
                                     className="dropdown-toggle"
                                 >
                                     <div>
-                                        <i className="fas fa-book-open mr-2" />
+                                        <i className="fas fa-book-open mr-2 text-white" />
                                         <span>Transactions</span>
                                     </div>
                                 </Link>
                             </li>
+
                             <li className="menu">
-                                <Link href="/user/referral/users" className="dropdown-toggle">
+                                <a
+                                    href="#referral"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleMenu('referral');
+                                    }}
+                                    aria-expanded={openMenu === 'referral'}
+                                    className="dropdown-toggle"
+                                >
                                     <div>
-                                        <i className="fas fa-users mr-2" />
+                                        <i className="fas fa-users mr-2 text-white" />
                                         <span>Referrals</span>
                                     </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/ticket" className="dropdown-toggle">
                                     <div>
-                                        <i className="fas fa-headset mr-2" />
-                                        <span>Support Ticket</span>
+                                        <i className="fas fa-chevron-right text-white" />
                                     </div>
-                                </Link>
+                                </a>
+                                <ul
+                                    className={`collapse submenu list-unstyled ${
+                                        openMenu === 'referral' ? 'show' : ''
+                                    }`}
+                                >
+                                    <li>
+                                        <Link href="/user/referral/users">Referred Users</Link>
+                                    </li>
+                                    <li>
+                                        <Link href="/user/interest/log">Interest Log</Link>
+                                    </li>
+                                </ul>
                             </li>
-                            <li className="menu">
-                                <Link href="/user/profile-setting" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-user-cog mr-2" />
-                                        <span>Profile Setting</span>
-                                    </div>
-                                </Link>
-                            </li>
-                            <li className="menu">
-                                <Link href="/user/change-password" className="dropdown-toggle">
-                                    <div>
-                                        <i className="fas fa-key mr-2" />
-                                        <span>Change Password</span>
-                                    </div>
-                                </Link>
-                            </li>
+
                             {user?.is_admin && (
                                 <li className="menu">
                                     <Link href="/admin/dashboard" className="dropdown-toggle">
@@ -399,16 +490,19 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                     </Link>
                                 </li>
                             )}
-                            <li className="menu px-3 mt-3">
+
+                            <li className="menu">
                                 <Form action="/logout" method="post">
                                     {({ processing }) => (
                                         <button
                                             type="submit"
                                             disabled={processing}
-                                            className="btn btn-danger btn-block text-white"
+                                            className="btn btn-danger text-white dropdown-toggle w-100 text-left"
                                         >
-                                            <i className="fas fa-sign-out-alt mr-2" />
-                                            Sign Out
+                                            <div>
+                                                <i className="fas fa-sign-out-alt mr-2 text-white" />
+                                                <span>Sign Out</span>
+                                            </div>
                                         </button>
                                     )}
                                 </Form>
@@ -422,9 +516,9 @@ export default function UserLayout({ children }: UserLayoutProps) {
                         {typeof status === 'string' && status.length > 0 && (
                             <div className="alert alert-success mt-3">{status}</div>
                         )}
-                        <div className="pt-3">{children}</div>
+                        {children}
 
-                        <div className="footer-wrapper mt-4">
+                        <div className="footer-wrapper">
                             <div className="footer-section f-section-1">
                                 <p>
                                     &copy; {new Date().getFullYear()}{' '}

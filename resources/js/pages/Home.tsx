@@ -406,14 +406,110 @@ export default function Home({ sitename, plans }: HomeProps) {
                                                         </b>
                                                     </span>
                                                 </h4>
-                                                <div className="part-btn mt-3">
-                                                    <Link href="/user/plan">Invest Now</Link>
+                                                <div className="part-cart">
+                                                    <Link href="/register">Invest now</Link>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 );
                             })}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section className="invest-section">
+                <div className="overlay">
+                    <div className="container">
+                        <div className="row d-flex justify-content-center">
+                            <div className="col-lg-10 text-center">
+                                <div className="invest-text">
+                                    <h5 className="invest-title">HOW DOES IT WORK?</h5>
+                                    <h2 className="invest-subtitle">THREE STEPS TO START</h2>
+                                    <p className="invest-title-describe">
+                                        There is nothing easier than making a profit with our
+                                        company
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-lg-4 col-md-4 col-sm-4 text-center reunir-content-center">
+                                <div className="single-box location-left">
+                                    <div className="img-box">
+                                        <div className="font-side">
+                                            <img
+                                                src="/assets/templates/cork/landing2/media/lnd/sign-up.svg"
+                                                alt="Create account"
+                                            />
+                                        </div>
+                                        <div className="back-side">
+                                            <img
+                                                src="/assets/templates/cork/landing2/media/lnd/sign-up-white.svg"
+                                                alt="Create account"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="text-box">
+                                        <Link href="/register">
+                                            First step
+                                            <i className="ren-arrowright" />
+                                        </Link>
+                                        <h3>Create an account</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="col-lg-4 col-md-4 col-sm-4 text-center reunir-content-center">
+                                <div className="single-box">
+                                    <div className="img-box">
+                                        <div className="font-side">
+                                            <img
+                                                src="/assets/templates/cork/landing2/media/lnd/deposit.svg"
+                                                alt="Make deposit"
+                                            />
+                                        </div>
+                                        <div className="back-side">
+                                            <img
+                                                src="/assets/templates/cork/landing2/media/lnd/deposit-white.svg"
+                                                alt="Make deposit"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="text-box">
+                                        <Link href="/register">
+                                            Second Step
+                                            <i className="ren-arrowright" />
+                                        </Link>
+                                        <h3>Make a deposit</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="col-lg-4 col-md-4 col-sm-4 text-center reunir-content-center">
+                                <div className="single-box location-right">
+                                    <div className="img-box">
+                                        <div className="font-side">
+                                            <img
+                                                src="/assets/templates/cork/landing2/media/lnd/withdraw-1.svg"
+                                                alt="Withdraw profit"
+                                            />
+                                        </div>
+                                        <div className="back-side">
+                                            <img
+                                                src="/assets/templates/cork/landing2/media/lnd/withdraw-1-white.svg"
+                                                alt="Withdraw profit"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="text-box">
+                                        <Link href="/register">
+                                            Third step
+                                            <i className="ren-arrowright" />
+                                        </Link>
+                                        <h3>Withdraw your profit</h3>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

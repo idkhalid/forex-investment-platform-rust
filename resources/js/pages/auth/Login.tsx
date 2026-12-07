@@ -64,14 +64,18 @@ export default function Login() {
                                     />
                                 </Link>
 
-                                <div className="mt-4 d-flex gap-2">
-                                    <Link href="/login" className="btn btn-primary w-100 mr-2">
-                                        Login
-                                    </Link>
-                                    <Link href="/register" className="btn btn-primary w-100">
-                                        Register
-                                    </Link>
-                                </div>
+                                <Link
+                                    href="/login"
+                                    className="btn btn-primary w-100 mt-4 d-block mx-auto"
+                                >
+                                    Login
+                                </Link>
+                                <Link
+                                    href="/register"
+                                    className="btn btn-primary w-100 my-2 d-block mx-auto"
+                                >
+                                    Register
+                                </Link>
 
                                 <h5 className="d-block mx-auto mt-4 mb-3 text-white">
                                     Login into your account
