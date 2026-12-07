@@ -8,6 +8,7 @@ interface UserLayoutProps {
 
 const navItems = [
     { href: '/user/dashboard', label: 'Dashboard' },
+    { href: '/user/trade', label: 'Trade' },
     { href: '/user/plan', label: 'Plans' },
     { href: '/user/deposit', label: 'Deposit' },
     { href: '/user/withdraw', label: 'Withdraw' },

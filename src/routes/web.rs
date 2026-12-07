@@ -51,6 +51,10 @@ pub fn routes(route: &mut Router) {
 
             route.get("/transfer-balance", user::transfers::index);
             route.post("/transfer-balance", user::transfers::store);
+
+            route.get("/trade", user::trades::index);
+            route.post("/trade", user::trades::store);
+            route.get("/tradelist", user::trades::list);
         });
 
         route

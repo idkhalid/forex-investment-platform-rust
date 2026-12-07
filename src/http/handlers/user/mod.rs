@@ -3,6 +3,7 @@ pub mod deposits;
 pub mod invests;
 pub mod plans;
 pub mod referrals;
+pub mod trades;
 pub mod transactions;
 pub mod transfers;
 pub mod withdrawals;
