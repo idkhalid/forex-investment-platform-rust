@@ -26,3 +26,31 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
         },
     ))
 }
+
+pub async fn commissions(
+    user: Authenticated<User>,
+    commission_type: String,
+) -> laravel::Result<Page> {
+    let active_type = match commission_type.as_str() {
+        "deposit" | "interest" | "invest" => commission_type,
+        _ => "deposit".to_string(),
+    };
+
+    let logs = CommissionLog::query()
+        .filter(
+            CommissionLog::to_id.eq(user.id)
+                & CommissionLog::commission_type.eq(active_type.clone()),
+        )
+        .latest(CommissionLog::id)
+        .limit(50)
+        .get()
+        .await?;
+
+    Ok(inertia::render(
+        "user/ReferralCommissions",
+        props! {
+            commissionType => active_type,
+            logs => logs,
+        },
+    ))
+}

@@ -3,8 +3,8 @@ use laravel::model::create;
 use laravel::numeric::Decimal;
 
 use crate::models::{
-    Admin, Gateway, GatewayCurrency, GeneralSetting, Plan, Referral, TimeSetting, User,
-    WithdrawMethod,
+    Admin, Gateway, GatewayCurrency, GeneralSetting, Plan, PromotionTool, Referral, TimeSetting,
+    User, WithdrawMethod,
 };
 
 #[seeder(default, without_events)]
@@ -194,6 +194,18 @@ pub async fn database() -> laravel::Result<()> {
         currency: "USDT",
         description: Some("Withdraw to your USDT TRC20 wallet address.".to_string()),
         status: true,
+    })
+    .await?;
+
+    create!(PromotionTool {
+        name: "AutoTrading Banner 728x90",
+        banner: "/assets/images/frontend/banner/5fce371bad7db1607350043.jpg",
+    })
+    .await?;
+
+    create!(PromotionTool {
+        name: "AutoTrading Promo Square",
+        banner: "/assets/images/frontend/about/60b5d6db7b1811622529755.jpg",
     })
     .await?;
 

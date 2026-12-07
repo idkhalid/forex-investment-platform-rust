@@ -351,6 +351,12 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                     <li>
                                         <Link href="/ticket">Support Ticket</Link>
                                     </li>
+                                    <li>
+                                        <Link href="/user/promotional-tool">Promotional Tool</Link>
+                                    </li>
+                                    <li>
+                                        <Link href="/user/twofactor">2FA Security</Link>
+                                    </li>
                                 </ul>
                             </li>
 
@@ -475,7 +481,9 @@ export default function UserLayout({ children }: UserLayoutProps) {
                                         <Link href="/user/referral/users">Referred Users</Link>
                                     </li>
                                     <li>
-                                        <Link href="/user/interest/log">Interest Log</Link>
+                                        <Link href="/user/referral/commissions/deposit">
+                                            Referrals Commissions
+                                        </Link>
                                     </li>
                                 </ul>
                             </li>

@@ -51,6 +51,14 @@ pub fn routes(route: &mut Router) {
                 user::transactions::interest_wallet,
             );
             route.get("/referral/users", user::referrals::index);
+            route.get(
+                "/referral/commissions/{commission_type}",
+                user::referrals::commissions,
+            );
+            route.get("/promotional-tool", user::promotions::index);
+            route.get("/twofactor", user::twofactor::show);
+            route.post("/twofactor/enable", user::twofactor::enable);
+            route.post("/twofactor/disable", user::twofactor::disable);
 
             route.get("/deposit", user::deposits::index);
             route.post("/deposit", user::deposits::store);
